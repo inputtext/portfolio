@@ -1,0 +1,4700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="Piyush Kanojiya — Full Stack Developer"
+    >
+
+    <title>Piyush Kanojiya — Developer</title>
+
+
+    <style>
+
+        /* =========================================================
+           VARIABLES
+        ========================================================= */
+
+        :root {
+
+            --bg: #f2f2ef;
+            --surface: #e8e8e4;
+            --surface-2: #deded9;
+
+            --text: #111111;
+            --muted: #696969;
+
+            --accent: #aaa0e8;
+            --accent-light: #c7c1f2;
+
+            --border: rgba(17, 17, 17, .85);
+
+            --ease:
+                cubic-bezier(.22, 1, .36, 1);
+
+            --slow:
+                cubic-bezier(.76, 0, .24, 1);
+
+        }
+
+
+        /* =========================================================
+           DARK MODE
+        ========================================================= */
+
+        body.dark {
+
+            --bg: #0b0b0d;
+            --surface: #141417;
+            --surface-2: #1b1b1f;
+
+            --text: #f4f4f0;
+            --muted: #858585;
+
+            --accent: #aaa0e8;
+            --accent-light: #c7c1f2;
+
+            --border: rgba(244, 244, 240, .75);
+
+        }
+
+
+        /* =========================================================
+           RESET
+        ========================================================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        html {
+
+            scroll-behavior: smooth;
+
+        }
+
+
+        body {
+
+            background: var(--bg);
+            color: var(--text);
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            overflow-x: hidden;
+
+            transition:
+                background .6s var(--ease),
+                color .6s var(--ease);
+
+        }
+
+
+        body.no-scroll {
+            overflow: hidden;
+        }
+
+
+        a {
+
+            color: inherit;
+            text-decoration: none;
+
+        }
+
+
+        button {
+
+            border: 0;
+            background: none;
+            color: inherit;
+
+            font: inherit;
+
+            cursor: pointer;
+
+        }
+
+
+        ::selection {
+
+            background: var(--accent);
+            color: #111;
+
+        }
+
+
+        /* =========================================================
+           GRAIN
+        ========================================================= */
+
+        body::before {
+
+            content: "";
+
+            position: fixed;
+
+            inset: 0;
+
+            pointer-events: none;
+
+            z-index: 9998;
+
+            opacity: .035;
+
+            background-image:
+
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+
+        }
+
+
+        /* =========================================================
+           PAGE TRANSITION
+        ========================================================= */
+
+        .transition-layer {
+
+            position: fixed;
+
+            inset: 0;
+
+            background: var(--text);
+
+            z-index: 100000;
+
+            transform: translateY(100%);
+
+            pointer-events: none;
+
+            transition:
+                transform .9s var(--slow);
+
+        }
+
+
+        .transition-layer.enter {
+
+            transform: translateY(0);
+
+        }
+
+
+        .transition-layer.exit {
+
+            transform: translateY(-100%);
+
+        }
+
+
+        /* =========================================================
+           CURSOR
+        ========================================================= */
+
+        .cursor {
+
+            position: fixed;
+
+            left: 0;
+            top: 0;
+
+            width: 14px;
+            height: 14px;
+
+            border: 1px solid var(--text);
+
+            border-radius: 50%;
+
+            transform:
+                translate(-50%, -50%);
+
+            pointer-events: none;
+
+            z-index: 100001;
+
+            transition:
+
+                width .35s var(--ease),
+                height .35s var(--ease),
+                background .35s var(--ease),
+                border-color .35s var(--ease);
+
+        }
+
+
+        .cursor.active {
+
+            width: 60px;
+            height: 60px;
+
+            background: var(--accent);
+
+            border-color: var(--accent);
+
+        }
+
+
+        .cursor-label {
+
+            position: fixed;
+
+            left: 0;
+            top: 0;
+
+            transform:
+                translate(-50%, -50%);
+
+            pointer-events: none;
+
+            z-index: 100002;
+
+            font-size: 9px;
+
+            text-transform: uppercase;
+
+            opacity: 0;
+
+            transition: opacity .2s ease;
+
+        }
+
+
+        .cursor.show-label
+        .cursor-label {
+
+            opacity: 1;
+
+        }
+
+
+        /* =========================================================
+           LOADER
+        ========================================================= */
+
+        .loader {
+
+            position: fixed;
+
+            inset: 0;
+
+            background: var(--bg);
+
+            z-index: 99999;
+
+            display: flex;
+
+            align-items: flex-end;
+
+            justify-content: space-between;
+
+            padding: 30px;
+
+            transition:
+
+                transform 1s var(--slow);
+
+        }
+
+
+        .loader.done {
+
+            transform: translateY(-100%);
+
+        }
+
+
+        .loader-name {
+
+            font-size: clamp(4rem, 12vw, 13rem);
+
+            line-height: .75;
+
+            font-weight: 900;
+
+            letter-spacing: -.09em;
+
+        }
+
+
+        .loader-percent {
+
+            font-size: 13px;
+
+        }
+
+
+        /* =========================================================
+           PAGE
+        ========================================================= */
+
+        .page {
+
+            opacity: 0;
+
+            transform: translateY(20px);
+
+            transition:
+
+                opacity .8s var(--ease),
+                transform 1s var(--ease);
+
+        }
+
+
+        body.loaded .page {
+
+            opacity: 1;
+
+            transform: translateY(0);
+
+        }
+
+
+        /* =========================================================
+           BRAND
+        ========================================================= */
+
+        .brand {
+
+            padding:
+
+                2vw
+                2.3vw
+                1.3vw;
+
+            border-bottom:
+                1px solid var(--border);
+
+            overflow: hidden;
+
+        }
+
+
+        .brand h1 {
+
+            font-size:
+                clamp(4rem, 14.2vw, 15rem);
+
+            line-height: .77;
+
+            letter-spacing: -.09em;
+
+            font-weight: 900;
+
+            text-transform: uppercase;
+
+            transform:
+                scaleX(.91);
+
+            transform-origin: left;
+
+        }
+
+
+        .brand-meta {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            margin-top: 18px;
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =========================================================
+           NAV
+        ========================================================= */
+
+        .nav {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(6, 1fr);
+
+            background: var(--accent);
+
+            border-bottom:
+                1px solid var(--border);
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 500;
+
+        }
+
+
+        .nav-link {
+
+            min-height: 52px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-right:
+                1px solid var(--border);
+
+            font-size: 12px;
+
+            text-transform: uppercase;
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+
+        .nav-link:last-child {
+            border-right: 0;
+        }
+
+
+        .nav-link::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            background: var(--text);
+
+            transform:
+                translateY(100%);
+
+            transition:
+                transform .4s var(--ease);
+
+        }
+
+
+        .nav-link span {
+
+            position: relative;
+
+            z-index: 1;
+
+            transition:
+                color .3s ease;
+
+        }
+
+
+        .nav-link:hover::before {
+
+            transform:
+                translateY(0);
+
+        }
+
+
+        .nav-link:hover span {
+
+            color: var(--accent);
+
+        }
+
+
+        /* =========================================================
+           HERO
+        ========================================================= */
+
+        .hero {
+
+            min-height: 680px;
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            border-bottom:
+                1px solid var(--border);
+
+        }
+
+
+        .hero-copy {
+
+            padding: 32px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: space-between;
+
+            border-right:
+                1px solid var(--border);
+
+        }
+
+
+        .eyebrow {
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+            letter-spacing: .08em;
+
+        }
+
+
+        .hero-title {
+
+            font-size:
+                clamp(4rem, 8vw, 9rem);
+
+            line-height: .78;
+
+            letter-spacing: -.085em;
+
+            font-weight: 900;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .hero-title .line {
+
+            display: block;
+
+            overflow: hidden;
+
+        }
+
+
+        .hero-title .line span {
+
+            display: inline-block;
+
+            transform:
+                translateY(110%);
+
+            transition:
+                transform 1.1s var(--ease);
+
+        }
+
+
+        body.loaded
+        .hero-title
+        .line:nth-child(1)
+        span {
+
+            transition-delay: .15s;
+
+        }
+
+
+        body.loaded
+        .hero-title
+        .line:nth-child(2)
+        span {
+
+            transition-delay: .25s;
+
+        }
+
+
+        body.loaded
+        .hero-title
+        .line:nth-child(3)
+        span {
+
+            transition-delay: .35s;
+
+        }
+
+
+        body.loaded
+        .hero-title
+        .line
+        span {
+
+            transform:
+                translateY(0);
+
+        }
+
+
+        .hero-bottom {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                flex-end;
+
+            gap: 30px;
+
+        }
+
+
+        .hero-description {
+
+            max-width: 460px;
+
+            font-size: 17px;
+
+            line-height: 1.35;
+
+        }
+
+
+        .hero-location {
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+            text-align: right;
+
+        }
+
+
+        /* =========================================================
+           HERO VISUAL
+        ========================================================= */
+
+        .hero-visual {
+
+            position: relative;
+
+            overflow: hidden;
+
+            background:
+                var(--accent);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+
+        .orb {
+
+            position: absolute;
+
+            width: 55vw;
+
+            height: 55vw;
+
+            max-width: 650px;
+            max-height: 650px;
+
+            border-radius: 50%;
+
+            background:
+
+                radial-gradient(
+                    circle at 35% 30%,
+                    #fff,
+                    var(--accent-light) 22%,
+                    var(--accent) 55%,
+                    #8177cb 100%
+                );
+
+            filter:
+                blur(1px);
+
+            animation:
+                orbFloat 7s ease-in-out infinite;
+
+        }
+
+
+        @keyframes orbFloat {
+
+            0%,
+            100% {
+
+                transform:
+                    translate3d(0,0,0)
+                    scale(1)
+                    rotate(0deg);
+
+            }
+
+            50% {
+
+                transform:
+                    translate3d(20px,-25px,0)
+                    scale(1.04)
+                    rotate(7deg);
+
+            }
+
+        }
+
+
+        .orb::after {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 12%;
+
+            border:
+
+                1px solid
+                rgba(255,255,255,.5);
+
+            border-radius: 50%;
+
+            animation:
+                spin 18s linear infinite;
+
+        }
+
+
+        @keyframes spin {
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+
+        .hero-monogram {
+
+            position: relative;
+
+            z-index: 2;
+
+            font-size:
+                clamp(8rem, 19vw, 20rem);
+
+            font-weight: 900;
+
+            letter-spacing: -.12em;
+
+            line-height: .7;
+
+            color: #111;
+
+            mix-blend-mode: multiply;
+
+            animation:
+                monogramFloat 5s ease-in-out infinite;
+
+        }
+
+
+        @keyframes monogramFloat {
+
+            0%,
+            100% {
+
+                transform:
+                    translateY(0)
+                    rotate(-4deg);
+
+            }
+
+            50% {
+
+                transform:
+                    translateY(-15px)
+                    rotate(3deg);
+
+            }
+
+        }
+
+
+        .hero-coordinates {
+
+            position: absolute;
+
+            right: 20px;
+            bottom: 20px;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+
+            z-index: 3;
+
+        }
+
+
+        /* =========================================================
+           MARQUEE
+        ========================================================= */
+
+        .marquee {
+
+            overflow: hidden;
+
+            background: var(--text);
+
+            color: var(--bg);
+
+            border-bottom:
+                1px solid var(--border);
+
+        }
+
+
+        .marquee-track {
+
+            display: flex;
+
+            width: max-content;
+
+            animation:
+                marquee 20s linear infinite;
+
+        }
+
+
+        .marquee-track span {
+
+            padding:
+                13px 25px;
+
+            font-size:
+                clamp(2rem, 4vw, 4rem);
+
+            font-weight: 900;
+
+            letter-spacing: -.06em;
+
+            white-space: nowrap;
+
+        }
+
+
+        @keyframes marquee {
+
+            to {
+                transform:
+                    translateX(-50%);
+            }
+
+        }
+
+
+        /* =========================================================
+           SECTION
+        ========================================================= */
+
+        .section {
+
+            border-bottom:
+                1px solid var(--border);
+
+        }
+
+
+        .section-head {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 3fr;
+
+            border-bottom:
+                1px solid var(--border);
+
+        }
+
+
+        .section-number {
+
+            padding: 18px 24px;
+
+            border-right:
+                1px solid var(--border);
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .section-title {
+
+            padding: 18px 24px;
+
+            font-size:
+                clamp(2.5rem, 5vw, 6rem);
+
+            line-height: .8;
+
+            font-weight: 900;
+
+            letter-spacing: -.07em;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =========================================================
+           PROJECTS
+        ========================================================= */
+
+        .projects {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+        }
+
+
+        .project {
+
+            min-height: 550px;
+
+            padding: 25px;
+
+            border-right:
+                1px solid var(--border);
+
+            border-bottom:
+                1px solid var(--border);
+
+            position: relative;
+
+            overflow: hidden;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: space-between;
+
+            transform-style:
+                preserve-3d;
+
+            transition:
+
+                background .45s var(--ease),
+                color .45s var(--ease);
+
+        }
+
+
+        .project:nth-child(even) {
+
+            border-right: 0;
+
+        }
+
+
+        .project:hover {
+
+            background:
+                var(--accent);
+
+            color: #111;
+
+        }
+
+
+        .project-bg {
+
+            position: absolute;
+
+            width: 400px;
+            height: 400px;
+
+            border-radius: 50%;
+
+            background:
+                var(--accent-light);
+
+            right: -180px;
+            top: -180px;
+
+            opacity: .25;
+
+            transition:
+
+                transform .7s var(--ease);
+
+        }
+
+
+        .project:hover
+        .project-bg {
+
+            transform:
+                scale(1.7);
+
+        }
+
+
+        .project-top {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            position: relative;
+
+            z-index: 2;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .project-middle {
+
+            position: relative;
+
+            z-index: 2;
+
+        }
+
+
+        .project-name {
+
+            font-size:
+                clamp(4rem, 7vw, 8rem);
+
+            line-height: .75;
+
+            letter-spacing: -.09em;
+
+            font-weight: 900;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .project-desc {
+
+            max-width: 480px;
+
+            margin-top: 30px;
+
+            font-size: 16px;
+
+            line-height: 1.4;
+
+        }
+
+
+        .tags {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 6px;
+
+            margin-top: 20px;
+
+        }
+
+
+        .tag {
+
+            padding: 7px 10px;
+
+            border:
+                1px solid currentColor;
+
+            border-radius: 100px;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .project-footer {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                flex-end;
+
+            position: relative;
+
+            z-index: 2;
+
+        }
+
+
+        .project-index {
+
+            font-size: 11px;
+
+        }
+
+
+        .project-open {
+
+            width: 70px;
+            height: 70px;
+
+            border:
+                1px solid currentColor;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 30px;
+
+            transition:
+
+                transform .45s var(--ease),
+                background .35s ease,
+                color .35s ease;
+
+        }
+
+
+        .project:hover
+        .project-open {
+
+            transform:
+                rotate(45deg);
+
+            background: #111;
+
+            color: var(--accent);
+
+        }
+
+
+        /* =========================================================
+           ABOUT
+        ========================================================= */
+
+        .about-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 3fr;
+
+        }
+
+
+        .about-side {
+
+            padding: 25px;
+
+            border-right:
+                1px solid var(--border);
+
+            font-size: 11px;
+
+            line-height: 1.6;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .about-main {
+
+            padding:
+                50px 35px 80px;
+
+        }
+
+
+        .about-text {
+
+            font-size:
+                clamp(2.4rem, 5vw, 6rem);
+
+            line-height: .94;
+
+            letter-spacing: -.06em;
+
+            max-width: 1200px;
+
+        }
+
+
+        .about-text .muted {
+
+            color: var(--muted);
+
+        }
+
+
+        /* =========================================================
+           SKILLS
+        ========================================================= */
+
+        .skills {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+        }
+
+
+        .skill {
+
+            min-height: 190px;
+
+            padding: 20px;
+
+            border-right:
+                1px solid var(--border);
+
+            border-bottom:
+                1px solid var(--border);
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content:
+                space-between;
+
+            transition:
+
+                background .35s var(--ease),
+                color .35s var(--ease);
+
+        }
+
+
+        .skill:nth-child(4n) {
+
+            border-right: 0;
+
+        }
+
+
+        .skill:hover {
+
+            background:
+                var(--text);
+
+            color:
+                var(--bg);
+
+        }
+
+
+        .skill-number {
+
+            font-size: 10px;
+
+        }
+
+
+        .skill-name {
+
+            font-size:
+                clamp(1.5rem, 2.3vw, 2.7rem);
+
+            line-height: .85;
+
+            letter-spacing: -.06em;
+
+            font-weight: 900;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =========================================================
+           EXPERIENCE
+        ========================================================= */
+
+        .experience-row {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 2fr 1fr;
+
+            padding: 25px;
+
+            border-bottom:
+                1px solid var(--border);
+
+            transition:
+
+                background .35s ease;
+
+        }
+
+
+        .experience-row:hover {
+
+            background:
+                var(--accent);
+
+            color: #111;
+
+        }
+
+
+        .experience-company {
+
+            font-size: 20px;
+
+            font-weight: 900;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .experience-role {
+
+            font-size: 18px;
+
+        }
+
+
+        .experience-date {
+
+            text-align: right;
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =========================================================
+           GITHUB
+        ========================================================= */
+
+        .github-section {
+
+            padding: 30px;
+
+        }
+
+
+        .github-top {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                flex-end;
+
+            margin-bottom: 40px;
+
+        }
+
+
+        .github-title {
+
+            font-size:
+                clamp(3rem, 7vw, 8rem);
+
+            line-height: .8;
+
+            letter-spacing: -.08em;
+
+            font-weight: 900;
+
+        }
+
+
+        .github-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(30, 1fr);
+
+            gap: 5px;
+
+            overflow: hidden;
+
+        }
+
+
+        .github-cell {
+
+            aspect-ratio: 1;
+
+            background:
+                var(--surface-2);
+
+            border-radius: 2px;
+
+            transition:
+                transform .25s var(--ease);
+
+        }
+
+
+        .github-cell:hover {
+
+            transform:
+                scale(1.5);
+
+        }
+
+
+        .github-cell.active-1 {
+            background: #cbc6f2;
+        }
+
+        .github-cell.active-2 {
+            background: #aaa0e8;
+        }
+
+        .github-cell.active-3 {
+            background: #8177cb;
+        }
+
+
+        .github-stats {
+
+            display: flex;
+
+            gap: 30px;
+
+            margin-top: 25px;
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =========================================================
+           TERMINAL
+        ========================================================= */
+
+        .terminal {
+
+            margin: 30px;
+
+            background:
+                #111;
+
+            color:
+                #f2f2ef;
+
+            border-radius: 14px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 25px 80px rgba(0,0,0,.18);
+
+        }
+
+
+        .terminal-bar {
+
+            height: 40px;
+
+            display: flex;
+
+            align-items:
+                center;
+
+            gap: 7px;
+
+            padding:
+                0 15px;
+
+            border-bottom:
+                1px solid #333;
+
+        }
+
+
+        .terminal-dot {
+
+            width: 9px;
+            height: 9px;
+
+            border-radius: 50%;
+
+            background:
+                #555;
+
+        }
+
+
+        .terminal-body {
+
+            padding: 25px;
+
+            min-height: 250px;
+
+            font-family:
+                "Courier New",
+                monospace;
+
+            font-size:
+                13px;
+
+            line-height: 1.7;
+
+        }
+
+
+        .terminal-line {
+
+            opacity: 0;
+
+            animation:
+                terminalLine .5s forwards;
+
+        }
+
+
+        .terminal-line:nth-child(1) {
+            animation-delay: .1s;
+        }
+
+        .terminal-line:nth-child(2) {
+            animation-delay: .3s;
+        }
+
+        .terminal-line:nth-child(3) {
+            animation-delay: .5s;
+        }
+
+        .terminal-line:nth-child(4) {
+            animation-delay: .7s;
+        }
+
+        .terminal-line:nth-child(5) {
+            animation-delay: .9s;
+        }
+
+        .terminal-line:nth-child(6) {
+            animation-delay: 1.1s;
+        }
+
+
+        @keyframes terminalLine {
+
+            to {
+                opacity: 1;
+            }
+
+        }
+
+
+        .terminal-accent {
+
+            color:
+                var(--accent);
+
+        }
+
+
+        /* =========================================================
+           CONTACT
+        ========================================================= */
+
+        .contact {
+
+            min-height:
+                700px;
+
+            background:
+                var(--accent);
+
+            color:
+                #111;
+
+            padding:
+                30px;
+
+            display: flex;
+
+            flex-direction:
+                column;
+
+            justify-content:
+                space-between;
+
+        }
+
+
+        .contact-title {
+
+            font-size:
+                clamp(5rem, 14vw, 16rem);
+
+            line-height: .72;
+
+            letter-spacing: -.1em;
+
+            font-weight: 900;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .contact-bottom {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                flex-end;
+
+            gap: 30px;
+
+        }
+
+
+        .contact-email {
+
+            font-size:
+                clamp(1.2rem, 2.3vw, 2.5rem);
+
+            text-decoration:
+                underline;
+
+            text-underline-offset:
+                7px;
+
+        }
+
+
+        .socials {
+
+            display: flex;
+
+            gap: 7px;
+
+            flex-wrap: wrap;
+
+        }
+
+
+        .magnetic {
+
+            display: inline-flex;
+
+            padding:
+                11px 17px;
+
+            border:
+                1px solid #111;
+
+            border-radius:
+                100px;
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+            transition:
+
+                background .3s ease,
+                color .3s ease;
+
+        }
+
+
+        .magnetic:hover {
+
+            background: #111;
+
+            color: var(--accent);
+
+        }
+
+
+        /* =========================================================
+           FOOTER
+        ========================================================= */
+
+        footer {
+
+            padding:
+                18px 24px;
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =========================================================
+           CASE STUDY MODAL
+        ========================================================= */
+
+        .case-study {
+
+            position: fixed;
+
+            inset: 0;
+
+            z-index: 9000;
+
+            background:
+                var(--bg);
+
+            overflow-y: auto;
+
+            transform:
+                translateY(100%);
+
+            transition:
+                transform .9s var(--slow);
+
+        }
+
+
+        .case-study.open {
+
+            transform:
+                translateY(0);
+
+        }
+
+
+        .case-header {
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 2;
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                center;
+
+            padding:
+                18px 25px;
+
+            background:
+                rgba(242,242,239,.88);
+
+            backdrop-filter:
+                blur(20px);
+
+            border-bottom:
+                1px solid var(--border);
+
+        }
+
+
+        body.dark
+        .case-header {
+
+            background:
+                rgba(11,11,13,.88);
+
+        }
+
+
+        .close-case {
+
+            width: 45px;
+            height: 45px;
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items:
+                center;
+
+            justify-content:
+                center;
+
+            transition:
+                transform .4s var(--ease);
+
+        }
+
+
+        .close-case:hover {
+
+            transform:
+                rotate(90deg);
+
+        }
+
+
+        .case-content {
+
+            max-width:
+                1400px;
+
+            margin:
+                auto;
+
+            padding:
+                80px 30px 120px;
+
+        }
+
+
+        .case-label {
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .case-title {
+
+            font-size:
+                clamp(5rem, 14vw, 16rem);
+
+            line-height: .7;
+
+            letter-spacing: -.1em;
+
+            font-weight: 900;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .case-description {
+
+            max-width: 800px;
+
+            margin-top: 70px;
+
+            font-size:
+                clamp(1.5rem, 3vw, 3.5rem);
+
+            line-height: 1;
+
+            letter-spacing: -.04em;
+
+        }
+
+
+        .case-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            margin-top: 100px;
+
+            border-top:
+                1px solid var(--border);
+
+            border-left:
+                1px solid var(--border);
+
+        }
+
+
+        .case-box {
+
+            min-height: 180px;
+
+            padding: 20px;
+
+            border-right:
+                1px solid var(--border);
+
+            border-bottom:
+                1px solid var(--border);
+
+        }
+
+
+        .case-box small {
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .case-box strong {
+
+            display: block;
+
+            margin-top: 50px;
+
+            font-size:
+                1.5rem;
+
+        }
+
+
+        /* =========================================================
+           EASTER EGG
+        ========================================================= */
+
+        .easter {
+
+            position: fixed;
+
+            inset: 0;
+
+            z-index: 200000;
+
+            background:
+                #111;
+
+            color:
+                var(--accent);
+
+            display: none;
+
+            align-items:
+                center;
+
+            justify-content:
+                center;
+
+            flex-direction:
+                column;
+
+            text-align: center;
+
+        }
+
+
+        .easter.show {
+
+            display: flex;
+
+            animation:
+                eggIn .5s var(--ease);
+
+        }
+
+
+        @keyframes eggIn {
+
+            from {
+
+                opacity: 0;
+                transform:
+                    scale(.9);
+
+            }
+
+            to {
+
+                opacity: 1;
+                transform:
+                    scale(1);
+
+            }
+
+        }
+
+
+        .easter h2 {
+
+            font-size:
+                clamp(4rem, 13vw, 14rem);
+
+            line-height: .75;
+
+            letter-spacing:
+                -.09em;
+
+        }
+
+
+        .easter p {
+
+            margin-top: 30px;
+
+            color: #fff;
+
+            font-size: 12px;
+
+        }
+
+
+        /* =========================================================
+           SCROLL REVEAL
+        ========================================================= */
+
+        .reveal {
+
+            opacity: 0;
+
+            transform:
+                translateY(50px);
+
+            transition:
+
+                opacity 1s var(--ease),
+                transform 1s var(--ease);
+
+        }
+
+
+        .reveal.visible {
+
+            opacity: 1;
+
+            transform:
+                translateY(0);
+
+        }
+
+
+        /* =========================================================
+           MOBILE
+        ========================================================= */
+
+        @media (max-width: 800px) {
+
+
+            .cursor {
+                display: none;
+            }
+
+
+            .brand {
+
+                padding:
+                    30px 16px 20px;
+
+            }
+
+
+            .brand h1 {
+
+                font-size:
+                    17vw;
+
+                white-space:
+                    normal;
+
+            }
+
+
+            .brand-meta {
+
+                margin-top: 12px;
+
+            }
+
+
+            .nav {
+
+                grid-template-columns:
+                    repeat(3, 1fr);
+
+            }
+
+
+            .nav-link {
+
+                min-height:
+                    45px;
+
+                font-size:
+                    10px;
+
+            }
+
+
+            .hero {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .hero-copy {
+
+                min-height:
+                    570px;
+
+                padding:
+                    22px;
+
+                border-right: 0;
+
+            }
+
+
+            .hero-title {
+
+                font-size:
+                    17vw;
+
+            }
+
+
+            .hero-bottom {
+
+                flex-direction:
+                    column;
+
+                align-items:
+                    flex-start;
+
+            }
+
+
+            .hero-location {
+
+                text-align:
+                    left;
+
+            }
+
+
+            .hero-visual {
+
+                min-height:
+                    450px;
+
+            }
+
+
+            .orb {
+
+                width:
+                    90vw;
+
+                height:
+                    90vw;
+
+            }
+
+
+            .section-head {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .section-number {
+
+                border-right: 0;
+
+                border-bottom:
+                    1px solid var(--border);
+
+            }
+
+
+            .section-title {
+
+                font-size:
+                    15vw;
+
+            }
+
+
+            .projects {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .project {
+
+                min-height:
+                    500px;
+
+                border-right: 0 !important;
+
+            }
+
+
+            .project-name {
+
+                font-size:
+                    18vw;
+
+            }
+
+
+            .about-grid {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+
+            .about-side {
+
+                border-right: 0;
+
+                border-bottom:
+                    1px solid var(--border);
+
+            }
+
+
+            .about-main {
+
+                padding:
+                    35px 20px 60px;
+
+            }
+
+
+            .about-text {
+
+                font-size:
+                    11vw;
+
+            }
+
+
+            .skills {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+
+            }
+
+
+            .skill {
+
+                min-height:
+                    150px;
+
+            }
+
+
+            .skill:nth-child(4n) {
+
+                border-right:
+                    1px solid var(--border);
+
+            }
+
+
+            .skill:nth-child(2n) {
+
+                border-right: 0;
+
+            }
+
+
+            .experience-row {
+
+                grid-template-columns:
+                    1fr;
+
+                gap: 12px;
+
+            }
+
+
+            .experience-date {
+
+                text-align:
+                    left;
+
+            }
+
+
+            .github-grid {
+
+                grid-template-columns:
+                    repeat(15, 1fr);
+
+            }
+
+
+            .github-section {
+
+                padding:
+                    20px;
+
+            }
+
+
+            .terminal {
+
+                margin:
+                    20px 0;
+
+            }
+
+
+            .contact {
+
+                min-height:
+                    600px;
+
+                padding:
+                    22px;
+
+            }
+
+
+            .contact-title {
+
+                font-size:
+                    22vw;
+
+            }
+
+
+            .contact-bottom {
+
+                flex-direction:
+                    column;
+
+                align-items:
+                    flex-start;
+
+            }
+
+
+            .case-content {
+
+                padding:
+                    60px 20px 100px;
+
+            }
+
+
+            .case-title {
+
+                font-size:
+                    22vw;
+
+            }
+
+
+            .case-description {
+
+                margin-top:
+                    50px;
+
+                font-size:
+                    8vw;
+
+            }
+
+
+            .case-grid {
+
+                grid-template-columns:
+                    1fr;
+
+                margin-top:
+                    70px;
+
+            }
+
+
+            footer {
+
+                flex-direction:
+                    column;
+
+                gap: 8px;
+
+            }
+
+        }
+
+
+        /* =========================================================
+           REDUCED MOTION
+        ========================================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+
+                animation-duration:
+                    .01ms !important;
+
+                animation-iteration-count:
+                    1 !important;
+
+                scroll-behavior:
+                    auto !important;
+
+                transition-duration:
+                    .01ms !important;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================================
+         LOADER
+    ========================================================== -->
+
+    <div class="loader">
+
+        <div class="loader-name">
+            PK
+        </div>
+
+        <div class="loader-percent">
+            000%
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         TRANSITION
+    ========================================================== -->
+
+    <div class="transition-layer"></div>
+
+
+    <!-- =========================================================
+         CURSOR
+    ========================================================== -->
+
+    <div class="cursor"></div>
+
+
+    <!-- =========================================================
+         PAGE
+    ========================================================== -->
+
+    <main class="page">
+
+
+        <!-- =====================================================
+             BRAND
+        ====================================================== -->
+
+        <header class="brand">
+
+            <h1>
+                PIYUSH<br>
+                KANOJIYA
+            </h1>
+
+            <div class="brand-meta">
+
+                <span>
+                    Full Stack Developer
+                </span>
+
+                <span>
+                    2026 / India
+                </span>
+
+            </div>
+
+        </header>
+
+
+        <!-- =====================================================
+             NAVIGATION
+        ====================================================== -->
+
+        <nav class="nav">
+
+            <a
+                class="nav-link"
+                href="#work"
+            >
+                <span>Work</span>
+            </a>
+
+            <a
+                class="nav-link"
+                href="#about"
+            >
+                <span>About</span>
+            </a>
+
+            <a
+                class="nav-link"
+                href="#skills"
+            >
+                <span>Skills</span>
+            </a>
+
+            <a
+                class="nav-link"
+                href="#experience"
+            >
+                <span>Experience</span>
+            </a>
+
+            <a
+                class="nav-link"
+                href="#github"
+            >
+                <span>GitHub</span>
+            </a>
+
+            <a
+                class="nav-link"
+                href="#contact"
+            >
+                <span>Contact</span>
+            </a>
+
+        </nav>
+
+
+        <!-- =====================================================
+             HERO
+        ====================================================== -->
+
+        <section class="hero">
+
+
+            <div class="hero-copy">
+
+                <div class="eyebrow">
+                    Software / Systems / Product
+                </div>
+
+
+                <h2 class="hero-title">
+
+                    <span class="line">
+                        <span>BUILDING</span>
+                    </span>
+
+                    <span class="line">
+                        <span>DIGITAL</span>
+                    </span>
+
+                    <span class="line">
+                        <span>THINGS.</span>
+                    </span>
+
+                </h2>
+
+
+                <div class="hero-bottom">
+
+                    <p class="hero-description">
+
+                        I build modern web and mobile
+                        experiences, scalable systems and
+                        products designed to feel as good
+                        as they function.
+
+                    </p>
+
+
+                    <div class="hero-location">
+
+                        Nagpur / India<br>
+                        Available for opportunities
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="hero-visual">
+
+                <div class="orb"></div>
+
+                <div class="hero-monogram">
+                    PK
+                </div>
+
+                <div class="hero-coordinates">
+                    21°08' N / 79°05' E
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             MARQUEE
+        ====================================================== -->
+
+        <div class="marquee">
+
+            <div class="marquee-track">
+
+                <span>
+                    SOFTWARE · DESIGN · SYSTEMS · MOBILE · WEB · AI ·
+                </span>
+
+                <span>
+                    SOFTWARE · DESIGN · SYSTEMS · MOBILE · WEB · AI ·
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             WORK
+        ====================================================== -->
+
+        <section
+            class="section"
+            id="work"
+        >
+
+            <div class="section-head">
+
+                <div class="section-number">
+                    01 — Selected Work
+                </div>
+
+                <h2 class="section-title">
+                    Projects
+                </h2>
+
+            </div>
+
+
+            <div class="projects">
+
+
+                <!-- DEV COLLECTIVE -->
+
+                <article
+                    class="project reveal"
+                    data-project="devcollective"
+                >
+
+                    <div class="project-bg"></div>
+
+
+                    <div class="project-top">
+
+                        <span>
+                            001
+                        </span>
+
+                        <span>
+                            Featured
+                        </span>
+
+                    </div>
+
+
+                    <div class="project-middle">
+
+                        <h3 class="project-name">
+                            DEV<br>
+                            COLLECTIVE
+                        </h3>
+
+
+                        <p class="project-desc">
+
+                            A developer community platform
+                            connecting students and mentors
+                            through profiles, connections,
+                            real-time communication,
+                            learning and gamification.
+
+                        </p>
+
+
+                        <div class="tags">
+
+                            <span class="tag">
+                                React Native
+                            </span>
+
+                            <span class="tag">
+                                TypeScript
+                            </span>
+
+                            <span class="tag">
+                                Supabase
+                            </span>
+
+                            <span class="tag">
+                                WebSockets
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="project-footer">
+
+                        <span class="project-index">
+                            Open Case Study
+                        </span>
+
+                        <button
+                            class="project-open"
+                        >
+                            ↗
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- REAL TIME -->
+
+                <article
+                    class="project reveal"
+                    data-project="realtime"
+                >
+
+                    <div class="project-bg"></div>
+
+
+                    <div class="project-top">
+
+                        <span>
+                            002
+                        </span>
+
+                        <span>
+                            Systems
+                        </span>
+
+                    </div>
+
+
+                    <div class="project-middle">
+
+                        <h3 class="project-name">
+                            REAL<br>
+                            TIME
+                        </h3>
+
+
+                        <p class="project-desc">
+
+                            Experiments and implementation
+                            around real-time communication,
+                            WebSockets, event-driven systems
+                            and instant state updates.
+
+                        </p>
+
+
+                        <div class="tags">
+
+                            <span class="tag">
+                                Node.js
+                            </span>
+
+                            <span class="tag">
+                                WebSockets
+                            </span>
+
+                            <span class="tag">
+                                Socket.IO
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="project-footer">
+
+                        <span class="project-index">
+                            Open Case Study
+                        </span>
+
+                        <button
+                            class="project-open"
+                        >
+                            ↗
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- C2PA -->
+
+                <article
+                    class="project reveal"
+                    data-project="c2pa"
+                >
+
+                    <div class="project-bg"></div>
+
+
+                    <div class="project-top">
+
+                        <span>
+                            003
+                        </span>
+
+                        <span>
+                            AI / Security
+                        </span>
+
+                    </div>
+
+
+                    <div class="project-middle">
+
+                        <h3 class="project-name">
+                            C2PA<br>
+                            ANALYZER
+                        </h3>
+
+
+                        <p class="project-desc">
+
+                            An image provenance and metadata
+                            analysis project exploring content
+                            credentials, authenticity signals
+                            and AI-generated media.
+
+                        </p>
+
+
+                        <div class="tags">
+
+                            <span class="tag">
+                                C2PA
+                            </span>
+
+                            <span class="tag">
+                                Metadata
+                            </span>
+
+                            <span class="tag">
+                                AI
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="project-footer">
+
+                        <span class="project-index">
+                            Open Case Study
+                        </span>
+
+                        <button
+                            class="project-open"
+                        >
+                            ↗
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- DEV ENV -->
+
+                <article
+                    class="project reveal"
+                    data-project="environment"
+                >
+
+                    <div class="project-bg"></div>
+
+
+                    <div class="project-top">
+
+                        <span>
+                            004
+                        </span>
+
+                        <span>
+                            Systems
+                        </span>
+
+                    </div>
+
+
+                    <div class="project-middle">
+
+                        <h3 class="project-name">
+                            DEV<br>
+                            ENV
+                        </h3>
+
+
+                        <p class="project-desc">
+
+                            A personalized Linux development
+                            environment focused on terminal
+                            productivity, Neovim, Tmux,
+                            WSL2 and modern CLI workflows.
+
+                        </p>
+
+
+                        <div class="tags">
+
+                            <span class="tag">
+                                Arch
+                            </span>
+
+                            <span class="tag">
+                                Neovim
+                            </span>
+
+                            <span class="tag">
+                                Tmux
+                            </span>
+
+                            <span class="tag">
+                                WSL2
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="project-footer">
+
+                        <span class="project-index">
+                            Open Case Study
+                        </span>
+
+                        <button
+                            class="project-open"
+                        >
+                            ↗
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             ABOUT
+        ====================================================== -->
+
+        <section
+            class="section"
+            id="about"
+        >
+
+            <div class="section-head">
+
+                <div class="section-number">
+                    02 — About
+                </div>
+
+                <h2 class="section-title">
+                    Who I Am
+                </h2>
+
+            </div>
+
+
+            <div class="about-grid">
+
+                <div class="about-side">
+
+                    BASED IN INDIA<br><br>
+
+                    COMPUTER SCIENCE<br>
+                    FULL STACK<br>
+                    MOBILE<br>
+                    SYSTEMS<br>
+                    PRODUCT
+
+                </div>
+
+
+                <div class="about-main">
+
+                    <p class="about-text reveal">
+
+                        I'm <span>Piyush Kanojiya</span> —
+                        a developer who likes turning
+                        <span class="muted">
+                            ambitious ideas
+                        </span>
+                        into products that feel simple,
+                        fast and intentional.
+
+                        <br><br>
+
+                        I work across
+                        <span class="muted">
+                            frontend, backend and mobile,
+                        </span>
+                        while exploring systems,
+                        developer tooling and AI.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             SKILLS
+        ====================================================== -->
+
+        <section
+            class="section"
+            id="skills"
+        >
+
+            <div class="section-head">
+
+                <div class="section-number">
+                    03 — Stack
+                </div>
+
+                <h2 class="section-title">
+                    Tools
+                </h2>
+
+            </div>
+
+
+            <div class="skills">
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">01</span>
+                    <span class="skill-name">JavaScript</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">02</span>
+                    <span class="skill-name">TypeScript</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">03</span>
+                    <span class="skill-name">React</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">04</span>
+                    <span class="skill-name">React Native</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">05</span>
+                    <span class="skill-name">Next.js</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">06</span>
+                    <span class="skill-name">Node.js</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">07</span>
+                    <span class="skill-name">Supabase</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">08</span>
+                    <span class="skill-name">WebSockets</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">09</span>
+                    <span class="skill-name">Git</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">10</span>
+                    <span class="skill-name">Linux</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">11</span>
+                    <span class="skill-name">Neovim</span>
+                </div>
+
+
+                <div class="skill reveal">
+                    <span class="skill-number">12</span>
+                    <span class="skill-name">AI</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             EXPERIENCE
+        ====================================================== -->
+
+        <section
+            class="section"
+            id="experience"
+        >
+
+            <div class="section-head">
+
+                <div class="section-number">
+                    04 — Experience
+                </div>
+
+                <h2 class="section-title">
+                    Journey
+                </h2>
+
+            </div>
+
+
+            <div class="experience-row reveal">
+
+                <div class="experience-company">
+                    Aeonaxy
+                </div>
+
+                <div class="experience-role">
+                    Software Development
+                </div>
+
+                <div class="experience-date">
+                    Internship
+                </div>
+
+            </div>
+
+
+            <div class="experience-row reveal">
+
+                <div class="experience-company">
+                    DevCollective
+                </div>
+
+                <div class="experience-role">
+                    Developer / Builder
+                </div>
+
+                <div class="experience-date">
+                    Current
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             GITHUB
+        ====================================================== -->
+
+        <section
+            class="section"
+            id="github"
+        >
+
+            <div class="section-head">
+
+                <div class="section-number">
+                    05 — Open Source
+                </div>
+
+                <h2 class="section-title">
+                    GitHub
+                </h2>
+
+            </div>
+
+
+            <div class="github-section">
+
+                <div class="github-top">
+
+                    <h2 class="github-title">
+                        Activity
+                    </h2>
+
+                    <span>
+                        Contribution map
+                    </span>
+
+                </div>
+
+
+                <div
+                    class="github-grid"
+                    id="githubGrid"
+                ></div>
+
+
+                <div class="github-stats">
+
+                    <span>
+                        2026
+                    </span>
+
+                    <span>
+                        Building consistently
+                    </span>
+
+                    <span>
+                        Code / Learn / Ship
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- TERMINAL -->
+
+            <div class="terminal">
+
+                <div class="terminal-bar">
+
+                    <span class="terminal-dot"></span>
+                    <span class="terminal-dot"></span>
+                    <span class="terminal-dot"></span>
+
+                </div>
+
+
+                <div class="terminal-body">
+
+                    <div class="terminal-line">
+                        <span class="terminal-accent">
+                            piyush@dev
+                        </span>:~$ whoami
+                    </div>
+
+                    <div class="terminal-line">
+                        Piyush Kanojiya
+                    </div>
+
+                    <div class="terminal-line">
+                        <span class="terminal-accent">
+                            piyush@dev
+                        </span>:~$ current_focus
+                    </div>
+
+                    <div class="terminal-line">
+                        React Native · Systems · AI · Product
+                    </div>
+
+                    <div class="terminal-line">
+                        <span class="terminal-accent">
+                            piyush@dev
+                        </span>:~$ status
+                    </div>
+
+                    <div class="terminal-line">
+                        Building something worth shipping...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             CONTACT
+        ====================================================== -->
+
+        <section
+            class="contact"
+            id="contact"
+        >
+
+            <div>
+
+                <div class="eyebrow">
+                    06 — Contact
+                </div>
+
+            </div>
+
+
+            <h2 class="contact-title reveal">
+
+                LET'S<br>
+                TALK.
+
+            </h2>
+
+
+            <div class="contact-bottom">
+
+
+                <!-- REPLACE EMAIL -->
+
+                <a
+                    class="contact-email magnetic"
+                    href="mailto:YOUR_EMAIL@example.com"
+                >
+                    YOUR_EMAIL@example.com
+                </a>
+
+
+                <div class="socials">
+
+
+                    <!-- REPLACE URL -->
+
+                    <a
+                        class="magnetic"
+                        href="https://github.com/"
+                        target="_blank"
+                    >
+                        GitHub
+                    </a>
+
+
+                    <!-- REPLACE URL -->
+
+                    <a
+                        class="magnetic"
+                        href="https://linkedin.com/"
+                        target="_blank"
+                    >
+                        LinkedIn
+                    </a>
+
+
+                    <button
+                        class="magnetic"
+                        id="themeButton"
+                    >
+                        Dark Mode
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             FOOTER
+        ====================================================== -->
+
+        <footer>
+
+            <span>
+                © 2026 Piyush Kanojiya
+            </span>
+
+            <span>
+                Designed + Built with HTML / CSS / JS
+            </span>
+
+            <span>
+                Press P for a surprise
+            </span>
+
+        </footer>
+
+
+    </main>
+
+
+    <!-- =========================================================
+         CASE STUDY
+    ========================================================== -->
+
+    <div
+        class="case-study"
+        id="caseStudy"
+    >
+
+        <div class="case-header">
+
+            <span>
+                PIYUSH KANOJIYA / CASE STUDY
+            </span>
+
+            <button
+                class="close-case"
+                id="closeCase"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="case-content">
+
+            <div class="case-label">
+                Selected Project
+            </div>
+
+
+            <h2
+                class="case-title"
+                id="caseTitle"
+            >
+                DEV<br>
+                COLLECTIVE
+            </h2>
+
+
+            <p
+                class="case-description"
+                id="caseDescription"
+            >
+                A developer community platform
+                connecting students and mentors through
+                profiles, connections, real-time
+                communication and gamified learning.
+            </p>
+
+
+            <div class="case-grid">
+
+                <div class="case-box">
+
+                    <small>
+                        Role
+                    </small>
+
+                    <strong>
+                        Developer
+                    </strong>
+
+                </div>
+
+
+                <div class="case-box">
+
+                    <small>
+                        Frontend
+                    </small>
+
+                    <strong id="caseFrontend">
+                        React Native
+                    </strong>
+
+                </div>
+
+
+                <div class="case-box">
+
+                    <small>
+                        Backend
+                    </small>
+
+                    <strong id="caseBackend">
+                        Supabase
+                    </strong>
+
+                </div>
+
+
+                <div class="case-box">
+
+                    <small>
+                        Realtime
+                    </small>
+
+                    <strong>
+                        WebSockets
+                    </strong>
+
+                </div>
+
+
+                <div class="case-box">
+
+                    <small>
+                        Focus
+                    </small>
+
+                    <strong id="caseFocus">
+                        Community
+                    </strong>
+
+                </div>
+
+
+                <div class="case-box">
+
+                    <small>
+                        Status
+                    </small>
+
+                    <strong>
+                        Building
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         EASTER EGG
+    ========================================================== -->
+
+    <div
+        class="easter"
+        id="easter"
+    >
+
+        <h2>
+            HELLO,<br>
+            DEVELOPER.
+        </h2>
+
+        <p>
+            You found Piyush's secret layer.
+            Press ESC to escape.
+        </p>
+
+    </div>
+
+
+    <!-- =========================================================
+         JAVASCRIPT
+    ========================================================== -->
+
+    <script>
+
+
+        /* =========================================================
+           LOADER
+        ========================================================= */
+
+        const loader =
+            document.querySelector(".loader");
+
+        const percent =
+            document.querySelector(".loader-percent");
+
+        let loading = 0;
+
+
+        const loaderInterval =
+            setInterval(() => {
+
+                loading +=
+                    Math.floor(
+                        Math.random() * 12
+                    ) + 3;
+
+
+                if (loading >= 100) {
+
+                    loading = 100;
+
+                    clearInterval(
+                        loaderInterval
+                    );
+
+                    percent.textContent =
+                        "100%";
+
+
+                    setTimeout(() => {
+
+                        loader.classList.add(
+                            "done"
+                        );
+
+                        document.body.classList.add(
+                            "loaded"
+                        );
+
+                    }, 350);
+
+                }
+                else {
+
+                    percent.textContent =
+                        String(loading)
+                        .padStart(3, "0") + "%";
+
+                }
+
+            }, 90);
+
+
+        /* =========================================================
+           SCROLL REVEALS
+        ========================================================= */
+
+        const revealElements =
+            document.querySelectorAll(
+                ".reveal"
+            );
+
+
+        const revealObserver =
+            new IntersectionObserver(
+                entries => {
+
+                    entries.forEach(
+                        entry => {
+
+                            if (
+                                entry.isIntersecting
+                            ) {
+
+                                entry.target.classList.add(
+                                    "visible"
+                                );
+
+                                revealObserver.unobserve(
+                                    entry.target
+                                );
+
+                            }
+
+                        }
+                    );
+
+                },
+                {
+                    threshold: .12
+                }
+            );
+
+
+        revealElements.forEach(
+            element =>
+                revealObserver.observe(
+                    element
+                )
+        );
+
+
+        /* =========================================================
+           CUSTOM CURSOR
+        ========================================================= */
+
+        const cursor =
+            document.querySelector(
+                ".cursor"
+            );
+
+
+        let mouseX = 0;
+        let mouseY = 0;
+
+        let cursorX = 0;
+        let cursorY = 0;
+
+
+        document.addEventListener(
+            "mousemove",
+            event => {
+
+                mouseX =
+                    event.clientX;
+
+                mouseY =
+                    event.clientY;
+
+            }
+        );
+
+
+        function animateCursor() {
+
+            cursorX +=
+                (mouseX - cursorX) * .18;
+
+            cursorY +=
+                (mouseY - cursorY) * .18;
+
+
+            cursor.style.left =
+                cursorX + "px";
+
+            cursor.style.top =
+                cursorY + "px";
+
+
+            requestAnimationFrame(
+                animateCursor
+            );
+
+        }
+
+
+        animateCursor();
+
+
+        /* =========================================================
+           CURSOR HOVER
+        ========================================================= */
+
+        document
+            .querySelectorAll(
+                "a, button, .project, .skill"
+            )
+            .forEach(element => {
+
+                element.addEventListener(
+                    "mouseenter",
+                    () => {
+
+                        cursor.classList.add(
+                            "active"
+                        );
+
+                    }
+                );
+
+
+                element.addEventListener(
+                    "mouseleave",
+                    () => {
+
+                        cursor.classList.remove(
+                            "active"
+                        );
+
+                    }
+                );
+
+            });
+
+
+        /* =========================================================
+           MAGNETIC BUTTONS
+        ========================================================= */
+
+        const magneticElements =
+            document.querySelectorAll(
+                ".magnetic"
+            );
+
+
+        magneticElements.forEach(
+            element => {
+
+                element.addEventListener(
+                    "mousemove",
+                    event => {
+
+                        const rect =
+                            element.getBoundingClientRect();
+
+                        const x =
+                            event.clientX -
+                            rect.left -
+                            rect.width / 2;
+
+                        const y =
+                            event.clientY -
+                            rect.top -
+                            rect.height / 2;
+
+
+                        element.style.transform =
+                            `translate(${x * .18}px, ${y * .18}px)`;
+
+                    }
+                );
+
+
+                element.addEventListener(
+                    "mouseleave",
+                    () => {
+
+                        element.style.transform =
+                            "translate(0,0)";
+
+                    }
+                );
+
+            }
+        );
+
+
+        /* =========================================================
+           PROJECT 3D TILT
+        ========================================================= */
+
+        document
+            .querySelectorAll(
+                ".project"
+            )
+            .forEach(project => {
+
+                project.addEventListener(
+                    "mousemove",
+                    event => {
+
+                        if (
+                            window.innerWidth <= 800
+                        ) return;
+
+
+                        const rect =
+                            project.getBoundingClientRect();
+
+
+                        const x =
+                            event.clientX -
+                            rect.left;
+
+
+                        const y =
+                            event.clientY -
+                            rect.top;
+
+
+                        const rotateX =
+                            ((y / rect.height) - .5) * -5;
+
+
+                        const rotateY =
+                            ((x / rect.width) - .5) * 5;
+
+
+                        project.style.transform =
+                            `perspective(1000px)
+                             rotateX(${rotateX}deg)
+                             rotateY(${rotateY}deg)
+                             scale(1.01)`;
+
+                    }
+                );
+
+
+                project.addEventListener(
+                    "mouseleave",
+                    () => {
+
+                        project.style.transform =
+                            "perspective(1000px) rotateX(0) rotateY(0) scale(1)";
+
+                    }
+                );
+
+            });
+
+
+        /* =========================================================
+           PROJECT CASE STUDIES
+        ========================================================= */
+
+        const caseStudy =
+            document.querySelector(
+                "#caseStudy"
+            );
+
+        const closeCase =
+            document.querySelector(
+                "#closeCase"
+            );
+
+
+        const caseTitle =
+            document.querySelector(
+                "#caseTitle"
+            );
+
+
+        const caseDescription =
+            document.querySelector(
+                "#caseDescription"
+            );
+
+
+        const caseFrontend =
+            document.querySelector(
+                "#caseFrontend"
+            );
+
+
+        const caseBackend =
+            document.querySelector(
+                "#caseBackend"
+            );
+
+
+        const caseFocus =
+            document.querySelector(
+                "#caseFocus"
+            );
+
+
+        const projectData = {
+
+            devcollective: {
+
+                title:
+                    "DEV<br>COLLECTIVE",
+
+                description:
+                    "A developer community platform connecting students and mentors through profiles, connections, real-time messaging, learning and gamification.",
+
+                frontend:
+                    "React Native",
+
+                backend:
+                    "Supabase",
+
+                focus:
+                    "Community"
+
+            },
+
+
+            realtime: {
+
+                title:
+                    "REAL<br>TIME",
+
+                description:
+                    "A collection of experiments exploring real-time communication, WebSockets, event-driven architecture, presence and instant updates.",
+
+                frontend:
+                    "JavaScript",
+
+                backend:
+                    "Node.js",
+
+                focus:
+                    "Realtime"
+
+            },
+
+
+            c2pa: {
+
+                title:
+                    "C2PA<br>ANALYZER",
+
+                description:
+                    "An image provenance and metadata analysis concept exploring content credentials, authenticity signals and AI-generated media.",
+
+                frontend:
+                    "Web",
+
+                backend:
+                    "Metadata",
+
+                focus:
+                    "AI / Security"
+
+            },
+
+
+            environment: {
+
+                title:
+                    "DEV<br>ENV",
+
+                description:
+                    "A personalized development environment centered around Arch Linux, Neovim, Tmux, WSL2 and modern command-line tooling.",
+
+                frontend:
+                    "Neovim",
+
+                backend:
+                    "Linux",
+
+                focus:
+                    "Developer Tools"
+
+            }
+
+        };
+
+
+        document
+            .querySelectorAll(
+                ".project"
+            )
+            .forEach(project => {
+
+                project.addEventListener(
+                    "click",
+                    () => {
+
+                        const key =
+                            project.dataset.project;
+
+                        const data =
+                            projectData[key];
+
+
+                        if (!data) return;
+
+
+                        caseTitle.innerHTML =
+                            data.title;
+
+                        caseDescription.textContent =
+                            data.description;
+
+                        caseFrontend.textContent =
+                            data.frontend;
+
+                        caseBackend.textContent =
+                            data.backend;
+
+                        caseFocus.textContent =
+                            data.focus;
+
+
+                        caseStudy.classList.add(
+                            "open"
+                        );
+
+
+                        document.body.classList.add(
+                            "no-scroll"
+                        );
+
+                    }
+                );
+
+            });
+
+
+        closeCase.addEventListener(
+            "click",
+            closeCaseStudy
+        );
+
+
+        function closeCaseStudy() {
+
+            caseStudy.classList.remove(
+                "open"
+            );
+
+            document.body.classList.remove(
+                "no-scroll"
+            );
+
+        }
+
+
+        /* =========================================================
+           ESC KEY
+        ========================================================= */
+
+        document.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key === "Escape"
+                ) {
+
+                    closeCaseStudy();
+
+                    closeEaster();
+
+                }
+
+            }
+        );
+
+
+        /* =========================================================
+           DARK / LIGHT MODE
+        ========================================================= */
+
+        const themeButton =
+            document.querySelector(
+                "#themeButton"
+            );
+
+
+        function updateThemeButton() {
+
+            themeButton.textContent =
+                document.body.classList.contains(
+                    "dark"
+                )
+                    ? "Light Mode"
+                    : "Dark Mode";
+
+        }
+
+
+        themeButton.addEventListener(
+            "click",
+            toggleTheme
+        );
+
+
+        function toggleTheme() {
+
+            document.body.classList.toggle(
+                "dark"
+            );
+
+
+            localStorage.setItem(
+                "piyush-theme",
+                document.body.classList.contains(
+                    "dark"
+                )
+                    ? "dark"
+                    : "light"
+            );
+
+
+            updateThemeButton();
+
+        }
+
+
+        if (
+            localStorage.getItem(
+                "piyush-theme"
+            ) === "dark"
+        ) {
+
+            document.body.classList.add(
+                "dark"
+            );
+
+        }
+
+
+        updateThemeButton();
+
+
+        /* =========================================================
+           KEYBOARD THEME SHORTCUT
+           D = DARK MODE
+        ========================================================= */
+
+        document.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key.toLowerCase()
+                    === "d"
+                    &&
+                    !event.metaKey
+                    &&
+                    !event.ctrlKey
+                ) {
+
+                    toggleTheme();
+
+                }
+
+            }
+        );
+
+
+        /* =========================================================
+           GITHUB CONTRIBUTION MAP
+        ========================================================= */
+
+        const githubGrid =
+            document.querySelector(
+                "#githubGrid"
+            );
+
+
+        const totalCells =
+            30 * 7;
+
+
+        for (
+            let i = 0;
+            i < totalCells;
+            i++
+        ) {
+
+            const cell =
+                document.createElement(
+                    "div"
+                );
+
+
+            cell.className =
+                "github-cell";
+
+
+            const random =
+                Math.random();
+
+
+            if (
+                random > .86
+            ) {
+
+                cell.classList.add(
+                    "active-3"
+                );
+
+            }
+            else if (
+                random > .70
+            ) {
+
+                cell.classList.add(
+                    "active-2"
+                );
+
+            }
+            else if (
+                random > .52
+            ) {
+
+                cell.classList.add(
+                    "active-1"
+                );
+
+            }
+
+
+            githubGrid.appendChild(
+                cell
+            );
+
+        }
+
+
+        /* =========================================================
+           NAVIGATION
+        ========================================================= */
+
+        document
+            .querySelectorAll(
+                '.nav-link[href^="#"]'
+            )
+            .forEach(link => {
+
+                link.addEventListener(
+                    "click",
+                    event => {
+
+                        const target =
+                            document.querySelector(
+                                link.getAttribute(
+                                    "href"
+                                )
+                            );
+
+
+                        if (!target)
+                            return;
+
+
+                        event.preventDefault();
+
+
+                        const transition =
+                            document.querySelector(
+                                ".transition-layer"
+                            );
+
+
+                        transition.classList.add(
+                            "enter"
+                        );
+
+
+                        setTimeout(
+                            () => {
+
+                                target.scrollIntoView({
+                                    behavior:
+                                        "smooth"
+                                });
+
+                            },
+                            300
+                        );
+
+
+                        setTimeout(
+                            () => {
+
+                                transition.classList.remove(
+                                    "enter"
+                                );
+
+                                transition.classList.add(
+                                    "exit"
+                                );
+
+
+                                setTimeout(
+                                    () => {
+
+                                        transition.classList.remove(
+                                            "exit"
+                                        );
+
+                                    },
+                                    700
+                                );
+
+                            },
+                            650
+                        );
+
+                    }
+                );
+
+            });
+
+
+        /* =========================================================
+           PARALLAX HERO
+        ========================================================= */
+
+        const heroOrb =
+            document.querySelector(
+                ".orb"
+            );
+
+
+        window.addEventListener(
+            "scroll",
+            () => {
+
+                const scroll =
+                    window.scrollY;
+
+
+                if (
+                    scroll < 900
+                ) {
+
+                    heroOrb.style.transform =
+                        `translateY(${scroll * .12}px)`;
+
+                }
+
+            }
+        );
+
+
+        /* =========================================================
+           EASTER EGG
+           TYPE "PIYUSH"
+        ========================================================= */
+
+        const easter =
+            document.querySelector(
+                "#easter"
+            );
+
+
+        let typed = "";
+
+
+        document.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key.length !== 1
+                )
+                    return;
+
+
+                typed +=
+                    event.key.toLowerCase();
+
+
+                if (
+                    typed.length > 6
+                ) {
+
+                    typed =
+                        typed.slice(-6);
+
+                }
+
+
+                if (
+                    typed === "piyush"
+                ) {
+
+                    easter.classList.add(
+                        "show"
+                    );
+
+                    typed = "";
+
+                }
+
+            }
+        );
+
+
+        function closeEaster() {
+
+            easter.classList.remove(
+                "show"
+            );
+
+        }
+
+
+        /* =========================================================
+           PAGE VISIBILITY
+        ========================================================= */
+
+        document.addEventListener(
+            "visibilitychange",
+            () => {
+
+                if (
+                    document.hidden
+                ) {
+
+                    document.title =
+                        "Come back 👋 — Piyush";
+
+                }
+                else {
+
+                    document.title =
+                        "Piyush Kanojiya — Developer";
+
+                }
+
+            }
+        );
+
+
+        /* =========================================================
+           ACTIVE NAV
+        ========================================================= */
+
+        const sections =
+            document.querySelectorAll(
+                "section[id]"
+            );
+
+
+        const navLinks =
+            document.querySelectorAll(
+                ".nav-link"
+            );
+
+
+        const activeObserver =
+            new IntersectionObserver(
+                entries => {
+
+                    entries.forEach(
+                        entry => {
+
+                            if (
+                                entry.isIntersecting
+                            ) {
+
+                                navLinks.forEach(
+                                    link => {
+
+                                        link.style.textDecoration =
+                                            "none";
+
+                                    }
+                                );
+
+
+                                const active =
+                                    document.querySelector(
+                                        `.nav-link[href="#${entry.target.id}"]`
+                                    );
+
+
+                                if (active) {
+
+                                    active.style.textDecoration =
+                                        "underline";
+
+                                    active.style.textUnderlineOffset =
+                                        "5px";
+
+                                }
+
+                            }
+
+                        }
+                    );
+
+                },
+                {
+                    rootMargin:
+                        "-35% 0px -55% 0px"
+                }
+            );
+
+
+        sections.forEach(
+            section =>
+                activeObserver.observe(
+                    section
+                )
+        );
+
+
+        /* =========================================================
+           SMOOTH TOP
+        ========================================================= */
+
+        document
+            .querySelector("footer")
+            .addEventListener(
+                "click",
+                event => {
+
+                    if (
+                        event.target.textContent.includes(
+                            "Back"
+                        )
+                    ) {
+
+                        window.scrollTo({
+                            top: 0,
+                            behavior:
+                                "smooth"
+                        });
+
+                    }
+
+                }
+            );
+
+
+    </script>
+
+
+</body>
+
+</html>
