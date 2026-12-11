@@ -5170,6 +5170,27 @@ if(new Date().getHours()<5){let seen=false;try{seen=sessionStorage.getItem('pk-n
 })();
 </script>
 
+
+<script>
+/* ASCII Mode — reversible character-rendered visuals */
+(()=>{
+const host=document.querySelector('.hero-visual'),orb=host?.querySelector('.orb');if(!host||!orb)return;
+let active=null,typed='';const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const css=document.createElement('style');css.textContent='.pk-ascii-art{position:absolute;inset:0;z-index:1;background:#101018;pointer-events:none;overflow:hidden}.pk-ascii-art canvas{width:100%;height:100%;display:block}.pk-ascii-label{position:absolute;top:18px;left:18px;color:#c7c1f2;font:10px monospace;letter-spacing:2px}.pk-ascii-exit{position:absolute;top:12px;right:12px;z-index:6;background:#171522;color:#e8e1ff;border:1px solid #71688d;padding:9px 12px;font:11px monospace;cursor:pointer}.pk-ascii-on .hero-explore{color:#fff!important;z-index:5}.pk-ascii-on .hero-coordinates{color:#c7c1f2!important;z-index:5}.pk-ascii-on .orb{opacity:0!important}';document.head.append(css);
+function close(){if(!active)return;const a=active;active=null;cancelAnimationFrame(a.frame);a.observer.disconnect();a.layer.remove();a.exit.remove();host.classList.remove('pk-ascii-on');if(a.focus?.isConnected&&document.activeElement===document.body)a.focus.focus({preventScroll:true});}
+function open(){if(active||host.querySelector('.pk-hole'))return;const layer=document.createElement('div');layer.className='pk-ascii-art';layer.setAttribute('aria-hidden','true');const c=document.createElement('canvas'),label=document.createElement('div');label.className='pk-ascii-label';label.textContent='ASCII / LUMINANCE ENGINE';layer.append(c,label);const ctx=c.getContext('2d');if(!ctx)return;const exit=document.createElement('button');exit.className='pk-ascii-exit';exit.textContent='EXIT ASCII · ESC';exit.onclick=close;const a={layer,exit,frame:0,focus:document.activeElement,observer:null};active=a;host.classList.add('pk-ascii-on');host.append(layer,exit);
+let w=0,h=0,cell=8,step=13,cols=0,rows=0;const ramp=' .,:;irsXA253hMHGS#9B&@';const shades=['#45405c','#625a83','#8a7eb2','#b5a6e6','#e9ddff'];let last=-100;
+function draw(ms){if(active!==a||!w||!h)return;const t=reduced.matches?0:ms*.00045;ctx.fillStyle='#101018';ctx.fillRect(0,0,w,h);ctx.font=cell+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';const radius=Math.min(w*.43,h*.40),cx=w*.5,cy=h*.5;
+for(let j=0;j<rows;j++){for(let i=0;i<cols;i++){const px=(i+.5)*cell*.64,py=(j+.5)*step;const x=(px-cx)/radius,y=(py-cy)/radius,rr=x*x+y*y;if(rr>1){if((i*73+j*37)%157===0){ctx.fillStyle='#514967';ctx.fillText('·',px,py);}continue;}const z=Math.sqrt(1-rr),rx=x*Math.cos(t)+z*Math.sin(t),rz=z*Math.cos(t)-x*Math.sin(t);const longitude=Math.atan2(rx,rz),latitude=Math.asin(y);const bands=.5+.5*Math.sin(longitude*11+Math.sin(latitude*7)*1.8);const lat=.5+.5*Math.cos(latitude*17);const light=Math.max(0,(-x*.45-y*.55+z*.7));const lum=Math.min(.999,.12+light*.62+bands*.15+lat*.10);const idx=Math.floor(lum*(ramp.length-1));ctx.fillStyle=shades[Math.min(4,Math.floor(lum*5))];ctx.fillText(ramp[idx],px,py);}}
+ctx.strokeStyle='#74678b55';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,radius*1.13,radius*.35,-.24,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#a99cc8';ctx.font='10px monospace';ctx.textAlign='left';ctx.fillText('FORM / LIGHT / CHARACTER',18,h-22);}
+function loop(ms){if(active!==a)return;if(ms-last>=50&&!document.hidden){draw(ms);last=ms;}a.frame=requestAnimationFrame(loop);}
+function resize(){const b=host.getBoundingClientRect();w=b.width;h=b.height;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);c.width=Math.round(w*d);c.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);cell=Math.max(8,Math.min(13,w/75));step=cell*1.25;cols=Math.ceil(w/(cell*.64));rows=Math.ceil(h/step);draw(0);}
+a.observer=new ResizeObserver(resize);a.observer.observe(host);resize();if(!reduced.matches)a.frame=requestAnimationFrame(loop);host.scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){close();return;}if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;if(e.key.length!==1)return;typed=(typed+e.key.toLowerCase()).slice(-5);if(typed==='ascii'){typed='';active?close():open();}});
+window.addEventListener('pagehide',close);
+})();
+</script>
+
 </body>
 
 </html>
