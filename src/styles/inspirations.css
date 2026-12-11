@@ -1,0 +1,167 @@
+.inspirations-preview {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(2rem, 5vw, 4rem);
+    min-width: 0;
+    padding: clamp(1.5rem, 3.5vw, 3.5rem);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.inspirations-preview h3 {
+    font-size: clamp(1.9rem, 5vw, 5.25rem);
+    line-height: .92;
+    font-weight: 900;
+    letter-spacing: -.075em;
+    text-transform: uppercase;
+}
+
+.inspirations-preview ul {
+    list-style: none;
+    border-top: 1px solid var(--border);
+}
+
+.inspirations-preview li {
+    border-bottom: 1px solid var(--border);
+}
+
+.inspirations-preview a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem .25rem;
+    transition: background .35s var(--ease), color .35s var(--ease);
+}
+
+.inspirations-preview a:hover,
+.inspirations-preview a:focus-visible {
+    background: var(--accent);
+    color: #111;
+}
+
+.inspirations-preview a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
+.inspirations-preview a strong {
+    display: block;
+    font-size: clamp(1.05rem, 2.2vw, 1.75rem);
+    letter-spacing: -.03em;
+}
+
+.inspirations-preview a small {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.inspirations {
+    --inspirations-padding: clamp(1.25rem, 4.75vw, 4.5rem);
+}
+
+.inspirations-intro {
+    display: grid;
+    gap: 1rem;
+    padding: var(--inspirations-padding);
+    border-bottom: 1px solid var(--border);
+}
+
+.inspirations-intro .section-title {
+    max-width: 17ch;
+    padding: 0;
+    font-size: clamp(2.25rem, 5.5vw, 5.5rem);
+    line-height: .92;
+}
+
+.inspirations-intro p {
+    font-size: clamp(1rem, 2.25vw, 1.35rem);
+}
+
+.inspirations-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.inspirations-grid > * {
+    padding: var(--inspirations-padding);
+}
+
+.inspirations-grid > :nth-child(odd) {
+    border-right: 1px solid var(--border);
+}
+
+.inspirations-essay {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.inspirations-grid h3 {
+    font-size: clamp(1.5rem, 3.45vw, 2.75rem);
+    line-height: 1;
+    letter-spacing: -.045em;
+}
+
+.inspirations-subtitle {
+    margin-top: .5rem;
+    font-weight: 700;
+}
+
+.inspirations-values {
+    margin-top: .75rem;
+    font-size: .7rem;
+    line-height: 1.6;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+.inspirations-copy {
+    display: grid;
+    align-content: start;
+    gap: .85rem;
+    line-height: 1.55;
+}
+
+.inspirations-copy p {
+    max-width: 65ch;
+}
+
+.inspirations-takeaway {
+    margin-top: auto;
+    padding: .85rem 1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    line-height: 1.45;
+}
+
+.inspirations-principles ul {
+    margin-top: 1rem;
+    padding-left: 1.125rem;
+    line-height: 1.5;
+}
+
+.inspirations-principles li + li {
+    margin-top: .55rem;
+}
+
+.inspirations-synthesis {
+    background: var(--surface);
+}
+
+@media (max-width: 800px) {
+    .inspirations-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inspirations-grid > :nth-child(odd) {
+        border-right: 0;
+    }
+
+    .inspirations-principles {
+        border-bottom: 1px solid var(--border);
+    }
+}

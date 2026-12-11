@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { CurtainLink, useCurtain } from './navigation.jsx';
 import { moveMagnet, resetMagnet, resetTilt, tiltCard, useActiveSection, useCursor, useOrb, useReveal } from './motion.js';
 import { projects } from './projects.js';
+import Inspirations, { InspirationsPreview } from './Inspirations.jsx';
 
 const skills = ['JavaScript', 'TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'Supabase', 'WebSockets', 'Git', 'Linux', 'Neovim', 'AI'];
 const navigation = [['work', 'Work'], ['about', 'About'], ['skills', 'Skills'], ['experience', 'Experience'], ['github', 'GitHub'], ['contact', 'Contact']];
@@ -202,8 +203,12 @@ export default function Home({ isDark, toggleTheme }) {
         </nav>
         <Hero />
         <Section id="work" label="01 — Selected Work" heading="Projects">
-          <div className="projects">{projects.map(project => <ProjectCard key={project.slug} project={project} />)}</div>
+          <div className="projects">
+            {projects.map(project => <ProjectCard key={project.slug} project={project} />)}
+            <InspirationsPreview />
+          </div>
         </Section>
+        <Inspirations />
         <Section id="about" label="02 — About" heading="Who I Am">
           <div className="about-grid">
             <div className="about-side">BASED IN INDIA<br /><br />COMPUTER SCIENCE<br />FULL STACK<br />MOBILE<br />SYSTEMS<br />PRODUCT</div>
