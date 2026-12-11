@@ -2839,7 +2839,7 @@
 
                 <article
                     class="project reveal"
-                    data-project="realtime"
+                    data-project="flowstate"
                 >
 
                     <div class="project-bg"></div>
@@ -2852,7 +2852,7 @@
                         </span>
 
                         <span>
-                            Systems
+                            Workflow Automation
                         </span>
 
                     </div>
@@ -2860,37 +2860,13 @@
 
                     <div class="project-middle">
 
-                        <h3 class="project-name">
-                            REAL<br>
-                            TIME
-                        </h3>
+                        <h3 class="project-name">FLOW<br>STATE</h3>
 
 
-                        <p class="project-desc">
-
-                            Experiments and implementation
-                            around real-time communication,
-                            WebSockets, event-driven systems
-                            and instant state updates.
-
-                        </p>
+                        <p class="project-desc">Visual workflow orchestration with authenticated workflow persistence, dependency-aware execution and Redis-backed job scheduling.</p>
 
 
-                        <div class="tags">
-
-                            <span class="tag">
-                                Node.js
-                            </span>
-
-                            <span class="tag">
-                                WebSockets
-                            </span>
-
-                            <span class="tag">
-                                Socket.IO
-                            </span>
-
-                        </div>
+                        <div class="tags"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Express</span><span class="tag">BullMQ</span></div>
 
                     </div>
 
@@ -2993,7 +2969,7 @@
 
                 <article
                     class="project reveal"
-                    data-project="environment"
+                    data-project="studycircle"
                 >
 
                     <div class="project-bg"></div>
@@ -3006,7 +2982,7 @@
                         </span>
 
                         <span>
-                            Systems
+                            AI / Education
                         </span>
 
                     </div>
@@ -3014,41 +2990,13 @@
 
                     <div class="project-middle">
 
-                        <h3 class="project-name">
-                            DEV<br>
-                            ENV
-                        </h3>
+                        <h3 class="project-name">STUDY<br>CIRCLE</h3>
 
 
-                        <p class="project-desc">
-
-                            A personalized Linux development
-                            environment focused on terminal
-                            productivity, Neovim, Tmux,
-                            WSL2 and modern CLI workflows.
-
-                        </p>
+                        <p class="project-desc">AI-powered college study platform with an interactive subject map, authenticated dashboard and multi-turn AI study assistant.</p>
 
 
-                        <div class="tags">
-
-                            <span class="tag">
-                                Arch
-                            </span>
-
-                            <span class="tag">
-                                Neovim
-                            </span>
-
-                            <span class="tag">
-                                Tmux
-                            </span>
-
-                            <span class="tag">
-                                WSL2
-                            </span>
-
-                        </div>
+                        <div class="tags"><span class="tag">React</span><span class="tag">Clerk</span><span class="tag">Express</span><span class="tag">Groq</span></div>
 
                     </div>
 
@@ -4049,24 +3997,7 @@
             },
 
 
-            realtime: {
-
-                title:
-                    "REAL<br>TIME",
-
-                description:
-                    "A collection of experiments exploring real-time communication, WebSockets, event-driven architecture, presence and instant updates.",
-
-                frontend:
-                    "JavaScript",
-
-                backend:
-                    "Node.js",
-
-                focus:
-                    "Realtime"
-
-            },
+            flowstate: {"title":"FLOW<br>STATE","description":"Visual workflow orchestration with authenticated workflow persistence, dependency-aware execution and Redis-backed job scheduling.","frontend":"React / TypeScript","backend":"Express / Supabase","focus":"Distributed workflows","url":"https://flowstate-0fkr.onrender.com","repo":"https://github.com/inputtext/Distributed-Workflow-Automation-Job-Scheduling-Platform","detail":"Clerk JWT verification protects workflow CRUD and execution endpoints. Supabase stores owner-scoped workflows. Redis and BullMQ support queued execution when configured. Log Message, Delay and Simulated Computation are executable; HTTP and Conditional tasks are not yet executable."},
 
 
             c2pa: {
@@ -4089,24 +4020,7 @@
             },
 
 
-            environment: {
-
-                title:
-                    "DEV<br>ENV",
-
-                description:
-                    "A personalized development environment centered around Arch Linux, Neovim, Tmux, WSL2 and modern command-line tooling.",
-
-                frontend:
-                    "Neovim",
-
-                backend:
-                    "Linux",
-
-                focus:
-                    "Developer Tools"
-
-            }
+            studycircle: {"title":"STUDY<br>CIRCLE","description":"AI-powered college study platform with an interactive subject map, authenticated dashboard and multi-turn AI study assistant.","frontend":"React / Vite","backend":"Express / Groq","focus":"AI-assisted learning","url":"https://studycircle-web.onrender.com","repo":"https://github.com/inputtext/machinecoding","detail":"Clerk protects dashboard access. The browser sends chat history and a session token to Express, which verifies the session, validates messages, rate-limits requests and proxies Groq completions. Document-aware answers, uploads and live study rooms remain planned milestones."}
 
         };
 
@@ -4147,6 +4061,7 @@
                             data.focus;
 
 
+                        let extras=document.getElementById('case-project-links');if(!extras){extras=document.createElement('div');extras.id='case-project-links';extras.style.cssText='margin:28px 0;line-height:1.65';document.querySelector('#caseStudy .case-grid').after(extras);}extras.replaceChildren();extras.hidden=!data.url;if(data.url){const detail=document.createElement('p');detail.textContent=data.detail;extras.append(detail);for(const [label,url] of [['Live project ↗',data.url],['Source code ↗',data.repo]]){const link=document.createElement('a');link.textContent=label;link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='display:inline-block;margin:12px 20px 0 0;color:inherit;text-decoration:underline';extras.append(link);}}
                         caseStudy.classList.add(
                             "open"
                         );
