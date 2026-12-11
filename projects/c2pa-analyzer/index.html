@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An image metadata inspector that reports known provenance-related markers and shows which signal triggered the result.">
+    <title>C2PA Analyzer | Piyush Kanojiya</title>
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/case-study.css">
+    <script defer src="../assets/route.js"></script>
+    <script defer src="../assets/case-study.js"></script>
+</head>
+<body>
+    <div class="transition-layer" aria-hidden="true"></div>
+    <header class="case-header">
+        <a href="../../portfolio.html#work" data-case-route>← Back to work</a>
+        <button type="button" data-case-theme aria-pressed="false" hidden>Dark mode</button>
+    </header>
+    <main>
+        <header class="case-hero">
+            <p class="case-kicker">Project 002 / Media provenance</p>
+            <h1 class="case-title" aria-label="C2PA Analyzer">
+                <span>C2PA</span>
+                <span>Analyzer</span>
+            </h1>
+            <p class="case-lede">An image metadata inspector that reports known provenance-related markers and shows which signal triggered the result.</p>
+            <dl class="case-facts">
+                <div><dt>Status</dt><dd>Deployed prototype</dd></div>
+                <div><dt>Role</dt><dd>Developer</dd></div>
+                <div><dt>Stack</dt><dd>Python, FastAPI, Pillow, SQLite, HTML and JavaScript</dd></div>
+            </dl>
+            <div class="case-links">
+                <a href="https://c2pa-media-sanitizer.onrender.com">Live demo <span aria-hidden="true">↗&#xfe0e;</span></a>
+                <a href="https://github.com/inputtext/ai-media-sanitize">GitHub repository <span aria-hidden="true">↗&#xfe0e;</span></a>
+            </div>
+        </header>
+
+        <nav class="case-contents" aria-label="Case study contents">
+            <a href="#problem">Problem</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#flow">Flowchart</a>
+            <a href="#working">Internals</a>
+            <a href="#results">Results</a>
+            <a href="#source">Source</a>
+        </nav>
+
+        <section class="case-section" id="problem" aria-labelledby="problem-heading">
+            <h2 id="problem-heading">Problem Statement</h2>
+            <div class="case-copy">
+                <p>Image provenance is difficult to assess by looking at pixels alone. A reviewer may want to know whether a file contains content-credential markers or software-generated metadata before deciding how much weight to give it. Image formats store those clues in different places, and the available clues vary by file.</p>
+            </div>
+        </section>
+
+        <section class="case-section" id="solution" aria-labelledby="solution-heading">
+            <h2 id="solution-heading">Proposed Solution</h2>
+            <div class="case-copy">
+                <p>The browser sends a selected image to the check endpoint. The server combines a byte-marker search with image metadata inspection and returns a detection flag, the scan method and the primary signal when one is found.</p>
+                <p>C2PA content credentials can carry claims about an asset and its history. The implemented check flags potential markers. Establishing whether the claims are signed and trustworthy requires a separate manifest and signature validation step.</p>
+            </div>
+        </section>
+
+        <section class="case-section" id="architecture" aria-labelledby="architecture-heading">
+            <h2 id="architecture-heading">System Architecture</h2>
+            <div class="case-copy">
+                <figure class="diagram">
+                    <figcaption>Application components</figcaption>
+                    <ol class="diagram-flow">
+                        <li><span class="diagram-node"><strong>Browser uploader</strong><small>Static HTML and JavaScript</small></span></li>
+                        <li><span class="diagram-node"><strong>FastAPI check endpoint</strong><small>Multipart upload and JSON response</small></span></li>
+                        <li>
+                            <ul class="diagram-branches">
+                                <li>
+                                    <ol class="diagram-flow">
+                                        <li><span class="diagram-node"><strong>Pillow</strong><small>PNG text fields and EXIF Software tag</small></span></li>
+                                    </ol>
+                                </li>
+                                <li>
+                                    <ol class="diagram-flow">
+                                        <li><span class="diagram-node"><strong>Byte search</strong><small>Keyword presence in the uploaded bytes</small></span></li>
+                                    </ol>
+                                </li>
+                            </ul>
+                        </li>
+                    </ol>
+                </figure>
+                <figure class="diagram">
+                    <figcaption>Analytics data flow</figcaption>
+                    <ol class="diagram-flow">
+                        <li><span class="diagram-node"><strong>Separate media-processing endpoints</strong><small>File output and aggregate counters</small></span></li>
+                        <li><span class="diagram-node"><strong>SQLite</strong><small>Processing statistics read by the analytics endpoint</small></span></li>
+                    </ol>
+                </figure>
+            </div>
+        </section>
+
+        <section class="case-section" id="flow" aria-labelledby="flow-heading">
+            <h2 id="flow-heading">Application Flowchart</h2>
+            <div class="case-copy">
+                <figure class="diagram">
+                    <figcaption>Request flow</figcaption>
+                    <ol class="diagram-flow">
+                        <li><span class="diagram-node"><strong>Choose an image</strong><small>Send the file to the check endpoint</small></span></li>
+                        <li><span class="diagram-node"><strong>Inspect the bytes and image metadata</strong><small>Fall back to the byte result if decoding fails</small></span></li>
+                        <li><span class="diagram-node diagram-decision"><strong>Did either scan find a known signal?</strong></span></li>
+                        <li>
+                            <ul class="diagram-branches">
+                                <li>
+                                    <ol class="diagram-flow">
+                                        <li><span class="diagram-node"><strong>Yes · report the primary marker</strong><small>Return the scan method and source label</small></span></li>
+                                    </ol>
+                                </li>
+                                <li>
+                                    <ol class="diagram-flow">
+                                        <li><span class="diagram-node"><strong>No · report no known signal</strong><small>Return an empty manifest field</small></span></li>
+                                    </ol>
+                                </li>
+                            </ul>
+                        </li>
+                    </ol>
+                </figure>
+                <ol>
+                    <li>Read the uploaded image bytes and search for known marker strings.</li>
+                    <li>Try to open the same bytes with Pillow. Check recognized PNG text keys and the EXIF Software value. If decoding fails, continue with the byte-search result.</li>
+                    <li>Return a JSON classification and display the trigger in the browser. Interpret the result as a heuristic signal.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="case-section" id="working" aria-labelledby="working-heading">
+            <h2 id="working-heading">Internal Working</h2>
+            <div class="case-copy">
+                <dl>
+                    <dt>Upload and inspection</dt>
+                    <dd>FastAPI reads the multipart upload into memory. Pillow handles image-level fields while the byte scan can still run when decoding fails.</dd>
+                    <dt>Output and analytics</dt>
+                    <dd>The check endpoint returns structured JSON. A separate analytics endpoint queries aggregate processing counters in SQLite.</dd>
+                    <dt>Evidence boundaries</dt>
+                    <dd>The check route uses substring and metadata matches. Its SynthID label reflects a byte match, and the presence of a C2PA marker can occur in non-AI media. A file can also contain no recognized marker.</dd>
+                </dl>
+            </div>
+        </section>
+
+        <section class="case-section" id="decisions" aria-labelledby="decisions-heading">
+            <h2 id="decisions-heading">Technology Decisions</h2>
+            <div class="case-copy">
+                <p>FastAPI serves the browser and exposes the upload API. Pillow reads container metadata without custom image-format parsers. SQLite stores aggregate counters without a separate database service.</p>
+            </div>
+        </section>
+
+        <section class="case-section" id="challenges" aria-labelledby="challenges-heading">
+            <h2 id="challenges-heading">Engineering Challenges</h2>
+            <div class="case-copy">
+                <p>The scan handles two different kinds of evidence. A decoder failure would otherwise discard container-level clues, so the source explicitly keeps the independent byte scan available when Pillow raises an error.</p>
+            </div>
+        </section>
+
+        <section class="case-section" id="results" aria-labelledby="results-heading">
+            <h2 id="results-heading">Results &amp; Next Steps</h2>
+            <div class="case-copy">
+                <p>The prototype returns hints suitable for initial inspection. A future version could parse standards-compliant manifests, validate signatures and signer trust, and report verified, invalid and unknown states distinctly.</p>
+            </div>
+        </section>
+
+        <section class="case-section" id="source" aria-labelledby="source-heading">
+            <h2 id="source-heading">Source &amp; Links</h2>
+            <div class="case-copy">
+                <div class="case-links">
+                    <a href="https://github.com/inputtext/ai-media-sanitize/blob/ae46ec0ff9b0ca052bae3117dac8bb928b6b20a6/backend/server.py">FastAPI server <span aria-hidden="true">↗&#xfe0e;</span></a>
+                    <a href="https://github.com/inputtext/ai-media-sanitize/blob/ae46ec0ff9b0ca052bae3117dac8bb928b6b20a6/backend/public/index.html">Browser interface <span aria-hidden="true">↗&#xfe0e;</span></a>
+                    <a href="https://github.com/inputtext/ai-media-sanitize/blob/ae46ec0ff9b0ca052bae3117dac8bb928b6b20a6/backend/requirements.txt">Dependencies <span aria-hidden="true">↗&#xfe0e;</span></a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="case-footer">
+        <a href="../../portfolio.html#work" data-case-route>← All projects</a>
+        <a href="../cflow/index.html" data-case-route>Next project · C·FLOW →</a>
+    </footer>
+</body>
+</html>

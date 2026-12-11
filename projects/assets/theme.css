@@ -1,0 +1,190 @@
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+:root {
+
+    --bg: #f2f2ef;
+    --surface: #e8e8e4;
+    --surface-2: #deded9;
+
+    --text: #111111;
+    --muted: #696969;
+
+    --accent: #aaa0e8;
+    --accent-light: #c7c1f2;
+
+    --border: rgba(17, 17, 17, .85);
+
+    --ease:
+        cubic-bezier(.22, 1, .36, 1);
+
+    --slow:
+        cubic-bezier(.76, 0, .24, 1);
+
+}
+
+
+/* =========================================================
+   DARK MODE
+========================================================= */
+
+body.dark {
+
+    --bg: #0b0b0d;
+    --surface: #141417;
+    --surface-2: #1b1b1f;
+
+    --text: #f4f4f0;
+    --muted: #858585;
+
+    --accent: #aaa0e8;
+    --accent-light: #c7c1f2;
+
+    --border: rgba(244, 244, 240, .75);
+
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+html {
+
+    scroll-behavior: smooth;
+
+}
+
+
+body {
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    overflow-x: hidden;
+
+    transition:
+        background .6s var(--ease),
+        color .6s var(--ease);
+
+}
+
+
+a {
+
+    color: inherit;
+    text-decoration: none;
+
+}
+
+
+button {
+
+    border: 0;
+    background: none;
+    color: inherit;
+
+    font: inherit;
+
+    cursor: pointer;
+
+}
+
+
+::selection {
+
+    background: var(--accent);
+    color: #111;
+
+}
+
+
+/* =========================================================
+   GRAIN
+========================================================= */
+
+body::before {
+
+    content: "";
+
+    position: fixed;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    z-index: 9998;
+
+    opacity: .035;
+
+    background-image:
+
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+
+}
+
+
+/* =========================================================
+   PAGE TRANSITION
+========================================================= */
+
+.transition-layer {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: var(--text);
+
+    z-index: 100000;
+
+    transform: translateY(100%);
+
+    pointer-events: none;
+
+    transition:
+        transform .9s var(--slow);
+
+}
+
+
+.transition-layer.enter {
+
+    transform: translateY(0);
+
+}
+
+
+.transition-layer.exit {
+
+    transform: translateY(-100%);
+
+}
+
+.transition-layer.route-arrival {
+    animation: route-arrival .9s var(--slow);
+}
+
+@keyframes route-arrival {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .transition-layer.route-arrival {
+        animation: none;
+    }
+}

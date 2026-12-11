@@ -18,189 +18,10 @@
     <title>Piyush Kanojiya — Developer</title>
 
 
+    <link rel="stylesheet" href="projects/assets/theme.css">
+    <script defer src="projects/assets/route.js"></script>
+
     <style>
-
-        /* =========================================================
-           VARIABLES
-        ========================================================= */
-
-        :root {
-
-            --bg: #f2f2ef;
-            --surface: #e8e8e4;
-            --surface-2: #deded9;
-
-            --text: #111111;
-            --muted: #696969;
-
-            --accent: #aaa0e8;
-            --accent-light: #c7c1f2;
-
-            --border: rgba(17, 17, 17, .85);
-
-            --ease:
-                cubic-bezier(.22, 1, .36, 1);
-
-            --slow:
-                cubic-bezier(.76, 0, .24, 1);
-
-        }
-
-
-        /* =========================================================
-           DARK MODE
-        ========================================================= */
-
-        body.dark {
-
-            --bg: #0b0b0d;
-            --surface: #141417;
-            --surface-2: #1b1b1f;
-
-            --text: #f4f4f0;
-            --muted: #858585;
-
-            --accent: #aaa0e8;
-            --accent-light: #c7c1f2;
-
-            --border: rgba(244, 244, 240, .75);
-
-        }
-
-
-        /* =========================================================
-           RESET
-        ========================================================= */
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-
-        html {
-
-            scroll-behavior: smooth;
-
-        }
-
-
-        body {
-
-            background: var(--bg);
-            color: var(--text);
-
-            font-family:
-                Arial,
-                Helvetica,
-                sans-serif;
-
-            overflow-x: hidden;
-
-            transition:
-                background .6s var(--ease),
-                color .6s var(--ease);
-
-        }
-
-
-        body.no-scroll {
-            overflow: hidden;
-        }
-
-
-        a {
-
-            color: inherit;
-            text-decoration: none;
-
-        }
-
-
-        button {
-
-            border: 0;
-            background: none;
-            color: inherit;
-
-            font: inherit;
-
-            cursor: pointer;
-
-        }
-
-
-        ::selection {
-
-            background: var(--accent);
-            color: #111;
-
-        }
-
-
-        /* =========================================================
-           GRAIN
-        ========================================================= */
-
-        body::before {
-
-            content: "";
-
-            position: fixed;
-
-            inset: 0;
-
-            pointer-events: none;
-
-            z-index: 9998;
-
-            opacity: .035;
-
-            background-image:
-
-                url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-
-        }
-
-
-        /* =========================================================
-           PAGE TRANSITION
-        ========================================================= */
-
-        .transition-layer {
-
-            position: fixed;
-
-            inset: 0;
-
-            background: var(--text);
-
-            z-index: 100000;
-
-            transform: translateY(100%);
-
-            pointer-events: none;
-
-            transition:
-                transform .9s var(--slow);
-
-        }
-
-
-        .transition-layer.enter {
-
-            transform: translateY(0);
-
-        }
-
-
-        .transition-layer.exit {
-
-            transform: translateY(-100%);
-
-        }
-
 
         /* =========================================================
            CURSOR
@@ -1022,6 +843,11 @@
         }
 
 
+        .project:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: -4px;
+        }
+
         .project:hover {
 
             background:
@@ -1094,8 +920,9 @@
 
         .project-name {
 
+            /* Keep long titles within the card's horizontal padding. */
             font-size:
-                clamp(4rem, 7vw, 8rem);
+                min(clamp(4rem, 7vw, 8rem), calc((100vw - 100px) / 11.2));
 
             line-height: .75;
 
@@ -1790,223 +1617,6 @@
 
 
         /* =========================================================
-           CASE STUDY MODAL
-        ========================================================= */
-
-        .case-study {
-
-            position: fixed;
-
-            inset: 0;
-
-            z-index: 9000;
-
-            background:
-                var(--bg);
-
-            overflow-y: auto;
-
-            transform:
-                translateY(100%);
-
-            transition:
-                transform .9s var(--slow);
-
-        }
-
-
-        .case-study.open {
-
-            transform:
-                translateY(0);
-
-        }
-
-
-        .case-header {
-
-            position: sticky;
-
-            top: 0;
-
-            z-index: 2;
-
-            display: flex;
-
-            justify-content:
-                space-between;
-
-            align-items:
-                center;
-
-            padding:
-                18px 25px;
-
-            background:
-                rgba(242,242,239,.88);
-
-            backdrop-filter:
-                blur(20px);
-
-            border-bottom:
-                1px solid var(--border);
-
-        }
-
-
-        body.dark
-        .case-header {
-
-            background:
-                rgba(11,11,13,.88);
-
-        }
-
-
-        .close-case {
-
-            width: 45px;
-            height: 45px;
-
-            border:
-                1px solid var(--border);
-
-            border-radius: 50%;
-
-            display: flex;
-
-            align-items:
-                center;
-
-            justify-content:
-                center;
-
-            transition:
-                transform .4s var(--ease);
-
-        }
-
-
-        .close-case:hover {
-
-            transform:
-                rotate(90deg);
-
-        }
-
-
-        .case-content {
-
-            max-width:
-                1400px;
-
-            margin:
-                auto;
-
-            padding:
-                80px 30px 120px;
-
-        }
-
-
-        .case-label {
-
-            font-size: 11px;
-
-            text-transform: uppercase;
-
-            margin-bottom: 25px;
-
-        }
-
-
-        .case-title {
-
-            font-size:
-                clamp(5rem, 14vw, 16rem);
-
-            line-height: .7;
-
-            letter-spacing: -.1em;
-
-            font-weight: 900;
-
-            text-transform: uppercase;
-
-        }
-
-
-        .case-description {
-
-            max-width: 800px;
-
-            margin-top: 70px;
-
-            font-size:
-                clamp(1.5rem, 3vw, 3.5rem);
-
-            line-height: 1;
-
-            letter-spacing: -.04em;
-
-        }
-
-
-        .case-grid {
-
-            display: grid;
-
-            grid-template-columns:
-                repeat(3, 1fr);
-
-            margin-top: 100px;
-
-            border-top:
-                1px solid var(--border);
-
-            border-left:
-                1px solid var(--border);
-
-        }
-
-
-        .case-box {
-
-            min-height: 180px;
-
-            padding: 20px;
-
-            border-right:
-                1px solid var(--border);
-
-            border-bottom:
-                1px solid var(--border);
-
-        }
-
-
-        .case-box small {
-
-            font-size: 10px;
-
-            text-transform: uppercase;
-
-        }
-
-
-        .case-box strong {
-
-            display: block;
-
-            margin-top: 50px;
-
-            font-size:
-                1.5rem;
-
-        }
-
-
-        /* =========================================================
            EASTER EGG
         ========================================================= */
 
@@ -2295,7 +1905,7 @@
             .project-name {
 
                 font-size:
-                    18vw;
+                    min(18vw, calc((100vw - 50px) / 5.6));
 
             }
 
@@ -2433,44 +2043,6 @@
 
                 align-items:
                     flex-start;
-
-            }
-
-
-            .case-content {
-
-                padding:
-                    60px 20px 100px;
-
-            }
-
-
-            .case-title {
-
-                font-size:
-                    22vw;
-
-            }
-
-
-            .case-description {
-
-                margin-top:
-                    50px;
-
-                font-size:
-                    8vw;
-
-            }
-
-
-            .case-grid {
-
-                grid-template-columns:
-                    1fr;
-
-                margin-top:
-                    70px;
 
             }
 
@@ -2753,322 +2325,134 @@
 
             <div class="projects">
 
-
-                <!-- DEV COLLECTIVE -->
-
-                <article
-                    class="project reveal"
-                    data-project="devcollective"
-                >
-
-                    <div class="project-bg"></div>
-
+                <a class="project reveal" href="projects/devcollective/index.html" data-case-route
+                    aria-labelledby="project-devcollective">
+                    <span class="project-bg" aria-hidden="true"></span>
 
                     <div class="project-top">
-
-                        <span>
-                            001
-                        </span>
-
-                        <span>
-                            Featured
-                        </span>
-
+                        <span>001</span>
+                        <span>Community</span>
                     </div>
-
 
                     <div class="project-middle">
-
-                        <h3 class="project-name">
-                            DEV<br>
-                            COLLECTIVE
-                        </h3>
-
-
-                        <p class="project-desc">
-
-                            A developer community platform
-                            connecting students and mentors
-                            through profiles, connections,
-                            real-time communication,
-                            learning and gamification.
-
-                        </p>
-
-
+                        <h3 class="project-name" id="project-devcollective" aria-label="DevCollective">DEV<br>COLLECTIVE</h3>
+                        <p class="project-desc">A student developer community with learning paths, mentor discovery, community posts and real-time messaging.</p>
                         <div class="tags">
-
-                            <span class="tag">
-                                React Native
-                            </span>
-
-                            <span class="tag">
-                                TypeScript
-                            </span>
-
-                            <span class="tag">
-                                Supabase
-                            </span>
-
-                            <span class="tag">
-                                WebSockets
-                            </span>
-
+                            <span class="tag">React</span>
+                            <span class="tag">Clerk</span>
+                            <span class="tag">Supabase</span>
+                            <span class="tag">WebSockets</span>
                         </div>
-
                     </div>
-
 
                     <div class="project-footer">
-
-                        <span class="project-index">
-                            Open Case Study
-                        </span>
-
-                        <button
-                            class="project-open"
-                        >
-                            ↗
-                        </button>
-
+                        <span class="project-index">Open Case Study</span>
+                        <span class="project-open" aria-hidden="true">↗</span>
                     </div>
+                </a>
 
-                </article>
-
-
-                <!-- REAL TIME -->
-
-                <article
-                    class="project reveal"
-                    data-project="realtime"
-                >
-
-                    <div class="project-bg"></div>
-
+                <a class="project reveal" href="projects/c2pa-analyzer/index.html" data-case-route
+                    aria-labelledby="project-c2pa-analyzer">
+                    <span class="project-bg" aria-hidden="true"></span>
 
                     <div class="project-top">
-
-                        <span>
-                            002
-                        </span>
-
-                        <span>
-                            Systems
-                        </span>
-
+                        <span>002</span>
+                        <span>Media Provenance</span>
                     </div>
-
 
                     <div class="project-middle">
-
-                        <h3 class="project-name">
-                            REAL<br>
-                            TIME
-                        </h3>
-
-
-                        <p class="project-desc">
-
-                            Experiments and implementation
-                            around real-time communication,
-                            WebSockets, event-driven systems
-                            and instant state updates.
-
-                        </p>
-
-
+                        <h3 class="project-name" id="project-c2pa-analyzer" aria-label="C2PA Analyzer">C2PA<br>ANALYZER</h3>
+                        <p class="project-desc">An image inspector that surfaces EXIF, PNG text and byte-level provenance signals.</p>
                         <div class="tags">
-
-                            <span class="tag">
-                                Node.js
-                            </span>
-
-                            <span class="tag">
-                                WebSockets
-                            </span>
-
-                            <span class="tag">
-                                Socket.IO
-                            </span>
-
+                            <span class="tag">Python</span>
+                            <span class="tag">FastAPI</span>
+                            <span class="tag">Pillow</span>
+                            <span class="tag">SQLite</span>
                         </div>
-
                     </div>
-
 
                     <div class="project-footer">
-
-                        <span class="project-index">
-                            Open Case Study
-                        </span>
-
-                        <button
-                            class="project-open"
-                        >
-                            ↗
-                        </button>
-
+                        <span class="project-index">Open Case Study</span>
+                        <span class="project-open" aria-hidden="true">↗</span>
                     </div>
+                </a>
 
-                </article>
-
-
-                <!-- C2PA -->
-
-                <article
-                    class="project reveal"
-                    data-project="c2pa"
-                >
-
-                    <div class="project-bg"></div>
-
+                <a class="project reveal" href="projects/cflow/index.html" data-case-route
+                    aria-labelledby="project-cflow">
+                    <span class="project-bg" aria-hidden="true"></span>
 
                     <div class="project-top">
-
-                        <span>
-                            003
-                        </span>
-
-                        <span>
-                            AI / Security
-                        </span>
-
+                        <span>003</span>
+                        <span>Compiler Education</span>
                     </div>
-
 
                     <div class="project-middle">
-
-                        <h3 class="project-name">
-                            C2PA<br>
-                            ANALYZER
-                        </h3>
-
-
-                        <p class="project-desc">
-
-                            An image provenance and metadata
-                            analysis project exploring content
-                            credentials, authenticity signals
-                            and AI-generated media.
-
-                        </p>
-
-
+                        <h3 class="project-name" id="project-cflow" aria-label="C·FLOW">C·FLOW</h3>
+                        <p class="project-desc">A C and C++ visualizer that turns supported source into a control-flow graph and a step-by-step simulation.</p>
                         <div class="tags">
-
-                            <span class="tag">
-                                C2PA
-                            </span>
-
-                            <span class="tag">
-                                Metadata
-                            </span>
-
-                            <span class="tag">
-                                AI
-                            </span>
-
+                            <span class="tag">React</span>
+                            <span class="tag">Node.js</span>
+                            <span class="tag">Express</span>
                         </div>
-
                     </div>
-
 
                     <div class="project-footer">
-
-                        <span class="project-index">
-                            Open Case Study
-                        </span>
-
-                        <button
-                            class="project-open"
-                        >
-                            ↗
-                        </button>
-
+                        <span class="project-index">Open Case Study</span>
+                        <span class="project-open" aria-hidden="true">↗</span>
                     </div>
+                </a>
 
-                </article>
-
-
-                <!-- DEV ENV -->
-
-                <article
-                    class="project reveal"
-                    data-project="environment"
-                >
-
-                    <div class="project-bg"></div>
-
+                <a class="project reveal" href="projects/flowstate/index.html" data-case-route
+                    aria-labelledby="project-flowstate">
+                    <span class="project-bg" aria-hidden="true"></span>
 
                     <div class="project-top">
-
-                        <span>
-                            004
-                        </span>
-
-                        <span>
-                            Systems
-                        </span>
-
+                        <span>004</span>
+                        <span>Workflow Systems</span>
                     </div>
-
 
                     <div class="project-middle">
-
-                        <h3 class="project-name">
-                            DEV<br>
-                            ENV
-                        </h3>
-
-
-                        <p class="project-desc">
-
-                            A personalized Linux development
-                            environment focused on terminal
-                            productivity, Neovim, Tmux,
-                            WSL2 and modern CLI workflows.
-
-                        </p>
-
-
+                        <h3 class="project-name" id="project-flowstate" aria-label="Flowstate">FLOW<br>STATE</h3>
+                        <p class="project-desc">A visual workflow editor with dependency validation, queued execution and progress reporting.</p>
                         <div class="tags">
-
-                            <span class="tag">
-                                Arch
-                            </span>
-
-                            <span class="tag">
-                                Neovim
-                            </span>
-
-                            <span class="tag">
-                                Tmux
-                            </span>
-
-                            <span class="tag">
-                                WSL2
-                            </span>
-
+                            <span class="tag">React Flow</span>
+                            <span class="tag">Supabase</span>
+                            <span class="tag">Redis</span>
+                            <span class="tag">BullMQ</span>
                         </div>
-
                     </div>
-
 
                     <div class="project-footer">
+                        <span class="project-index">Open Case Study</span>
+                        <span class="project-open" aria-hidden="true">↗</span>
+                    </div>
+                </a>
 
-                        <span class="project-index">
-                            Open Case Study
-                        </span>
+                <a class="project reveal" href="projects/studycircle/index.html" data-case-route
+                    aria-labelledby="project-studycircle">
+                    <span class="project-bg" aria-hidden="true"></span>
 
-                        <button
-                            class="project-open"
-                        >
-                            ↗
-                        </button>
-
+                    <div class="project-top">
+                        <span>005</span>
+                        <span>Learning Tools</span>
                     </div>
 
-                </article>
+                    <div class="project-middle">
+                        <h3 class="project-name" id="project-studycircle" aria-label="StudyCircle">STUDY<br>CIRCLE</h3>
+                        <p class="project-desc">A signed-in study dashboard with a study map and a Groq-powered question-and-answer workspace.</p>
+                        <div class="tags">
+                            <span class="tag">React</span>
+                            <span class="tag">Clerk</span>
+                            <span class="tag">Express</span>
+                            <span class="tag">Groq</span>
+                        </div>
+                    </div>
+
+                    <div class="project-footer">
+                        <span class="project-index">Open Case Study</span>
+                        <span class="project-open" aria-hidden="true">↗</span>
+                    </div>
+                </a>
 
             </div>
 
@@ -3444,35 +2828,29 @@
             <div class="contact-bottom">
 
 
-                <!-- REPLACE EMAIL -->
-
                 <a
                     class="contact-email magnetic"
-                    href="mailto:YOUR_EMAIL@example.com"
+                    href="mailto:raat131221@gmail.com"
                 >
-                    YOUR_EMAIL@example.com
+                    raat131221@gmail.com
                 </a>
 
 
                 <div class="socials">
 
 
-                    <!-- REPLACE URL -->
-
                     <a
                         class="magnetic"
-                        href="https://github.com/"
+                        href="https://github.com/inputtext"
                         target="_blank"
                     >
                         GitHub
                     </a>
 
 
-                    <!-- REPLACE URL -->
-
                     <a
                         class="magnetic"
-                        href="https://linkedin.com/"
+                        href="https://www.linkedin.com/in/piyush-kanojiya-b78340358"
                         target="_blank"
                     >
                         LinkedIn
@@ -3515,144 +2893,6 @@
 
 
     </main>
-
-
-    <!-- =========================================================
-         CASE STUDY
-    ========================================================== -->
-
-    <div
-        class="case-study"
-        id="caseStudy"
-    >
-
-        <div class="case-header">
-
-            <span>
-                PIYUSH KANOJIYA / CASE STUDY
-            </span>
-
-            <button
-                class="close-case"
-                id="closeCase"
-            >
-                ×
-            </button>
-
-        </div>
-
-
-        <div class="case-content">
-
-            <div class="case-label">
-                Selected Project
-            </div>
-
-
-            <h2
-                class="case-title"
-                id="caseTitle"
-            >
-                DEV<br>
-                COLLECTIVE
-            </h2>
-
-
-            <p
-                class="case-description"
-                id="caseDescription"
-            >
-                A developer community platform
-                connecting students and mentors through
-                profiles, connections, real-time
-                communication and gamified learning.
-            </p>
-
-
-            <div class="case-grid">
-
-                <div class="case-box">
-
-                    <small>
-                        Role
-                    </small>
-
-                    <strong>
-                        Developer
-                    </strong>
-
-                </div>
-
-
-                <div class="case-box">
-
-                    <small>
-                        Frontend
-                    </small>
-
-                    <strong id="caseFrontend">
-                        React Native
-                    </strong>
-
-                </div>
-
-
-                <div class="case-box">
-
-                    <small>
-                        Backend
-                    </small>
-
-                    <strong id="caseBackend">
-                        Supabase
-                    </strong>
-
-                </div>
-
-
-                <div class="case-box">
-
-                    <small>
-                        Realtime
-                    </small>
-
-                    <strong>
-                        WebSockets
-                    </strong>
-
-                </div>
-
-
-                <div class="case-box">
-
-                    <small>
-                        Focus
-                    </small>
-
-                    <strong id="caseFocus">
-                        Community
-                    </strong>
-
-                </div>
-
-
-                <div class="case-box">
-
-                    <small>
-                        Status
-                    </small>
-
-                    <strong>
-                        Building
-                    </strong>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
 
 
     <!-- =========================================================
@@ -4001,205 +3241,6 @@
 
 
         /* =========================================================
-           PROJECT CASE STUDIES
-        ========================================================= */
-
-        const caseStudy =
-            document.querySelector(
-                "#caseStudy"
-            );
-
-        const closeCase =
-            document.querySelector(
-                "#closeCase"
-            );
-
-
-        const caseTitle =
-            document.querySelector(
-                "#caseTitle"
-            );
-
-
-        const caseDescription =
-            document.querySelector(
-                "#caseDescription"
-            );
-
-
-        const caseFrontend =
-            document.querySelector(
-                "#caseFrontend"
-            );
-
-
-        const caseBackend =
-            document.querySelector(
-                "#caseBackend"
-            );
-
-
-        const caseFocus =
-            document.querySelector(
-                "#caseFocus"
-            );
-
-
-        const projectData = {
-
-            devcollective: {
-
-                title:
-                    "DEV<br>COLLECTIVE",
-
-                description:
-                    "A developer community platform connecting students and mentors through profiles, connections, real-time messaging, learning and gamification.",
-
-                frontend:
-                    "React Native",
-
-                backend:
-                    "Supabase",
-
-                focus:
-                    "Community"
-
-            },
-
-
-            realtime: {
-
-                title:
-                    "REAL<br>TIME",
-
-                description:
-                    "A collection of experiments exploring real-time communication, WebSockets, event-driven architecture, presence and instant updates.",
-
-                frontend:
-                    "JavaScript",
-
-                backend:
-                    "Node.js",
-
-                focus:
-                    "Realtime"
-
-            },
-
-
-            c2pa: {
-
-                title:
-                    "C2PA<br>ANALYZER",
-
-                description:
-                    "An image provenance and metadata analysis concept exploring content credentials, authenticity signals and AI-generated media.",
-
-                frontend:
-                    "Web",
-
-                backend:
-                    "Metadata",
-
-                focus:
-                    "AI / Security"
-
-            },
-
-
-            environment: {
-
-                title:
-                    "DEV<br>ENV",
-
-                description:
-                    "A personalized development environment centered around Arch Linux, Neovim, Tmux, WSL2 and modern command-line tooling.",
-
-                frontend:
-                    "Neovim",
-
-                backend:
-                    "Linux",
-
-                focus:
-                    "Developer Tools"
-
-            }
-
-        };
-
-
-        document
-            .querySelectorAll(
-                ".project"
-            )
-            .forEach(project => {
-
-                project.addEventListener(
-                    "click",
-                    () => {
-
-                        const key =
-                            project.dataset.project;
-
-                        const data =
-                            projectData[key];
-
-
-                        if (!data) return;
-
-
-                        caseTitle.innerHTML =
-                            data.title;
-
-                        caseDescription.textContent =
-                            data.description;
-
-                        caseFrontend.textContent =
-                            data.frontend;
-
-                        caseBackend.textContent =
-                            data.backend;
-
-                        caseFocus.textContent =
-                            data.focus;
-
-
-                        caseStudy.classList.add(
-                            "open"
-                        );
-
-
-                        document.body.classList.add(
-                            "no-scroll"
-                        );
-
-                    }
-                );
-
-            });
-
-
-        closeCase.addEventListener(
-            "click",
-            closeCaseStudy
-        );
-
-
-        function closeCaseStudy() {
-
-            caseStudy.classList.remove(
-                "open"
-            );
-
-            document.body.classList.remove(
-                "no-scroll"
-            );
-
-        }
-
-
-        /* =========================================================
            ESC KEY
         ========================================================= */
 
@@ -4210,8 +3251,6 @@
                 if (
                     event.key === "Escape"
                 ) {
-
-                    closeCaseStudy();
 
                     closeEaster();
 
@@ -4271,20 +3310,20 @@
         }
 
 
-        if (
-            localStorage.getItem(
-                "piyush-theme"
-            ) === "dark"
-        ) {
-
-            document.body.classList.add(
-                "dark"
+        function restoreTheme() {
+            document.body.classList.toggle(
+                "dark",
+                localStorage.getItem("piyush-theme") === "dark"
             );
 
+            updateThemeButton();
         }
 
+        restoreTheme();
 
-        updateThemeButton();
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) restoreTheme();
+        });
 
 
         /* =========================================================
