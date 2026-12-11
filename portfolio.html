@@ -4697,6 +4697,18 @@
 
 
 <script>
+window.portfolioFX=(()=>{
+ const pending={};
+ const libs={Matter:'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js',PIXI:'https://cdn.jsdelivr.net/npm/pixi.js@7.4.3/dist/pixi.min.js',gsap:'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'};
+ return name=>window[name]?Promise.resolve(window[name]):pending[name]||(pending[name]=new Promise((resolve,reject)=>{
+ const tag=document.createElement('script');tag.src=libs[name];tag.async=true;
+ const timer=setTimeout(()=>{tag.remove();reject(new Error('Library timeout'));},8000);
+ tag.onload=()=>{clearTimeout(timer);window[name]?resolve(window[name]):reject(new Error('Library unavailable'));};
+ tag.onerror=()=>{clearTimeout(timer);tag.remove();reject(new Error('Library unavailable'));};document.head.append(tag);
+ }).catch(e=>{delete pending[name];throw e;}));
+})();
+</script>
+<script>
 /* Gravity Mode — isolated, reversible Easter egg */
 (() => {
     let typed = '', active = null;
@@ -4706,6 +4718,7 @@
         const state = active;
         active = null;
         cancelAnimationFrame(state.frame);
+        state.physicsCleanup?.();
         state.layer.remove();
         state.hidden.forEach(([el, value, priority]) => {
             if (value) el.style.setProperty('visibility', value, priority);
@@ -4830,6 +4843,28 @@
             state.frame=requestAnimationFrame(tick);
         }
         tick(last);
+        if(!reduced)window.portfolioFX('Matter').then(M=>{
+            if(active!==state)return;
+            const engine=M.Engine.create({enableSleeping:true});engine.gravity.y=1.15;
+            const W=innerWidth,H=innerHeight;
+            M.Composite.add(engine.world,[M.Bodies.rectangle(W/2,H+50,W+200,100,{isStatic:true}),M.Bodies.rectangle(-50,H/2,100,H*4,{isStatic:true}),M.Bodies.rectangle(W+50,H/2,100,H*4,{isStatic:true}),M.Bodies.rectangle(W/2,-H-50,W+200,100,{isStatic:true})]);
+            for(const b of state.bodies){b.rigid=M.Bodies.rectangle(b.x+b.w/2,b.y+b.h/2,b.w,b.h,{restitution:.38,friction:.35,frictionAir:.018});M.Body.setAngle(b.rigid,b.a*Math.PI/180);M.Body.setVelocity(b.rigid,{x:b.vx/60,y:b.vy/60});M.Composite.add(engine.world,b.rigid);}
+            cancelAnimationFrame(state.frame);
+            let prev=performance.now(),acc=0;
+            function frame(now){
+                if(active!==state)return;
+                acc+=Math.min(50,now-prev);prev=now;
+                for(const b of state.bodies){
+                    if(b.held){if(!b.rigid.isStatic)M.Body.setStatic(b.rigid,true);M.Body.setPosition(b.rigid,{x:b.x+b.w/2,y:b.y+b.h/2});}
+                    else if(b.rigid.isStatic){M.Body.setStatic(b.rigid,false);M.Sleeping.set(b.rigid,false);M.Body.setVelocity(b.rigid,{x:b.vx/60,y:b.vy/60});M.Body.setAngularVelocity(b.rigid,b.spin*Math.PI/10800);}
+                }
+                while(acc>=1000/60){M.Engine.update(engine,1000/60);acc-=1000/60;}
+                for(const b of state.bodies){if(!b.held){b.x=b.rigid.position.x-b.w/2;b.y=b.rigid.position.y-b.h/2;b.a=b.rigid.angle*180/Math.PI;}b.clone.style.transform='translate3d('+b.x+'px,'+b.y+'px,0) rotate('+b.a+'deg)';}
+                state.frame=requestAnimationFrame(frame);
+            }
+            state.physicsCleanup=()=>{M.Composite.clear(engine.world,false,true);M.Engine.clear(engine);};
+            state.frame=requestAnimationFrame(frame);
+        }).catch(()=>{});
     }
     document.addEventListener('keydown', event => {
         if(event.key==='Escape' && active){restore();return;}
@@ -4853,7 +4888,7 @@
     function stop(){
         if(!state)return;
         const old=state;state=null;cancelAnimationFrame(old.frame);
-        old.observer.disconnect();old.layer.remove();
+        old.observer.disconnect();window.gsap?.killTweensOf(old.layer.querySelectorAll('canvas,aside'));old.layer.remove();
         window.removeEventListener('scroll',old.schedule,true);
         window.removeEventListener('resize',old.schedule);
         document.removeEventListener('pointermove',old.move,true);
@@ -4913,6 +4948,7 @@
         }
         st.schedule=()=>{if(state===st&&!st.frame)st.frame=requestAnimationFrame(draw);};
         st.move=e=>{if(layer.contains(e.target))return;st.hover=e.target instanceof Element?e.target.closest(selector):null;st.schedule();};
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)window.portfolioFX('gsap').then(G=>{if(state===st){G.fromTo(canvas,{opacity:0},{opacity:1,duration:.45,ease:'power2.out'});G.fromTo(panel,{opacity:0,y:14},{opacity:1,y:0,duration:.5,ease:'power3.out'});}}).catch(()=>{});
         st.observer=new ResizeObserver(st.schedule);st.observer.observe(page);
         window.addEventListener('scroll',st.schedule,true);window.addEventListener('resize',st.schedule);
         document.addEventListener('pointermove',st.move,true);st.schedule();
@@ -4936,7 +4972,7 @@
         if(!state)return;
         const old=state;state=null;cancelAnimationFrame(old.frame);
         window.removeEventListener('resize',old.resize);
-        old.layer.remove();
+        old.gpuCleanup?.();old.layer.remove();
         if(old.focus?.isConnected)old.focus.focus({preventScroll:true});
     }
     function start(){
@@ -4986,6 +5022,27 @@
         }
         window.addEventListener('resize',st.resize);st.resize();
         if(!reduced)st.frame=requestAnimationFrame(draw);
+        if(!reduced)window.portfolioFX('PIXI').then(P=>{
+            if(state!==st)return;
+            let app;
+            try{
+                app=new P.Application({width:w,height:h,backgroundColor:0x020704,resolution:Math.min(devicePixelRatio||1,2),autoDensity:true,antialias:false});
+                const atlas=document.createElement('canvas');atlas.width=32*glyphs.length;atlas.height=32;
+                const ac=atlas.getContext('2d');ac.font='24px monospace';ac.textBaseline='top';ac.fillStyle='#fff';glyphs.forEach((g,i)=>ac.fillText(g,i*32,0));
+                const base=P.BaseTexture.from(atlas),textures=glyphs.map((_,i)=>new P.Texture(base,new P.Rectangle(i*32,0,32,32)));
+                const sprites=new P.Container();app.stage.addChild(sprites);
+                const rebuild=()=>{app.renderer.resize(w,h);sprites.removeChildren().forEach(o=>o.destroy());for(const stream of streams){stream.sprites=Array.from({length:stream.length},()=>{const sprite=new P.Sprite(textures[0]);sprite.width=size*1.33;sprite.height=size*1.33;sprites.addChild(sprite);return sprite;});}};
+                rebuild();
+                app.ticker.add(delta=>{for(const stream of streams){stream.y+=stream.speed*Math.min(delta/60,.05);if(stream.y-stream.length*size>h)stream.y=-Math.random()*h*.55;const head=Math.floor(stream.y/size)*size;stream.sprites.forEach((sprite,j)=>{sprite.x=stream.x;sprite.y=head-j*size;sprite.visible=sprite.y>=-size&&sprite.y<h;sprite.tint=j===0?0xd8ffe5:j===1?0x73ffa5:0x00eb5e;sprite.alpha=j===0?1:Math.pow(1-j/stream.length,1.8);if(Math.random()<.04)sprite.texture=textures[Math.floor(Math.random()*textures.length)];});}});
+                const originalResize=st.resize;
+                const gpuResize=()=>{originalResize();rebuild();};
+                app.view.style.cssText='position:absolute;inset:0;width:100%;height:100%;';
+                layer.insertBefore(app.view,canvas);canvas.style.display='none';
+                cancelAnimationFrame(st.frame);window.removeEventListener('resize',st.resize);st.resize=gpuResize;window.addEventListener('resize',st.resize);
+                st.gpuCleanup=()=>{app.destroy(true,{children:true});textures.forEach(t=>t.destroy(false));base.destroy();};
+                hud.textContent='MATRIX // GPU ONLINE';
+            }catch(e){if(app)app.destroy(true,{children:true});}
+        }).catch(()=>{});
     }
     document.addEventListener('keydown',e=>{
         if(e.key==='Escape'&&state){stop();return;}
@@ -4998,6 +5055,9 @@
 })();
 </script>
 
+<script>
+(()=>{const el=document.getElementById('easter');if(!el)return;let shown=el.classList.contains('show');new MutationObserver(()=>{const next=el.classList.contains('show');if(next===shown)return;shown=next;if(next&&!matchMedia('(prefers-reduced-motion: reduce)').matches)window.portfolioFX('gsap').then(G=>{if(el.classList.contains('show'))G.fromTo(el,{opacity:0},{opacity:1,duration:.45,ease:'power2.out',clearProps:'opacity'});}).catch(()=>{});}).observe(el,{attributes:true,attributeFilter:['class']});})();
+</script>
 </body>
 
 </html>
