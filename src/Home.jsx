@@ -160,6 +160,13 @@ function Contact({ isDark, toggleTheme }) {
 }
 
 function HireMe() {
+  const compose = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: email,
+    su: 'Software engineering opportunity',
+  });
+
   return (
     <section className="hire-me" id="hire-me" aria-labelledby="hire-me-title">
       <div className="hire-me-heading">
@@ -169,9 +176,10 @@ function HireMe() {
         <p className="hire-me-availability">Open to software engineering opportunities</p>
         <p>I build web and mobile apps and enjoy working across interfaces, APIs, and the systems that connect them.</p>
         <div className="hire-me-actions">
-          <a href={`mailto:${email}?subject=Software%20engineering%20opportunity`}>Email me <span aria-hidden="true">↗</span></a>
+          <a href={`https://mail.google.com/mail/?${compose}`} target="_blank" rel="noreferrer" aria-label="Email me in Gmail (opens in a new tab)">Email me <span aria-hidden="true">↗</span></a>
           <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
+        <p>Or email <a href={`mailto:${email}`}>{email}</a></p>
       </div>
     </section>
   );
