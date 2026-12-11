@@ -4843,6 +4843,89 @@
 })();
 </script>
 
+
+<script>
+/* X-Ray Mode — non-invasive live layout inspector */
+(() => {
+    let state=null;
+    const selector='header,nav,section,article,footer,main,.page div,.page h1,.page h2,.page h3,.page p,.page a,.page button';
+    const colors={grid:'#a78bfa',flex:'#38bdf8',component:'#34d399',text:'#fbbf24'};
+    function stop(){
+        if(!state)return;
+        const old=state;state=null;cancelAnimationFrame(old.frame);
+        old.observer.disconnect();old.layer.remove();
+        window.removeEventListener('scroll',old.schedule,true);
+        window.removeEventListener('resize',old.schedule);
+        document.removeEventListener('pointermove',old.move,true);
+    }
+    function start(){
+        if(state)return;
+        const page=document.querySelector('.page');if(!page)return;
+        const layer=document.createElement('div');
+        layer.style.cssText='position:fixed;inset:0;z-index:2147483645;pointer-events:none;';
+        const canvas=document.createElement('canvas');
+        canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;';
+        const panel=document.createElement('aside');
+        panel.style.cssText='position:absolute;bottom:18px;right:18px;max-width:calc(100vw - 36px);box-sizing:border-box;padding:14px 16px;background:#111827f5;color:#f8fafc;border:1px solid #475569;border-radius:10px;box-shadow:0 8px 32px #0004;font:12px/1.6 monospace;pointer-events:auto;';
+        panel.setAttribute('aria-label','X-ray layout inspector');
+        const title=document.createElement('div');title.textContent='◉ X-RAY / LAYOUT INSPECTOR';title.style.cssText='font-weight:bold;letter-spacing:1px;color:#a78bfa;';
+        const legend=document.createElement('div');
+        for(const [name,color] of Object.entries(colors)){const item=document.createElement('span');item.textContent='■ '+name+'  ';item.style.color=color;legend.append(item);}
+        const info=document.createElement('div');info.setAttribute('aria-live','off');
+        const close=document.createElement('button');close.type='button';close.textContent='Exit X-ray · Alt + X';close.style.cssText='margin-top:8px;padding:5px 10px;border:1px solid #64748b;border-radius:4px;background:transparent;color:#fff;font:inherit;cursor:pointer;';
+        close.addEventListener('click',stop);panel.append(title,legend,info,close);layer.append(canvas,panel);document.body.append(layer);
+        const ctx=canvas.getContext('2d');if(!ctx){layer.remove();return;}
+        const st={layer,frame:0,hover:null,observer:null};state=st;
+        const name=el=>el.tagName.toLowerCase()+(el.id?'#'+el.id:el.classList.length?'.'+el.classList[0]:'');
+        function draw(){
+            st.frame=0;if(state!==st)return;
+            const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+            if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+            ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+            const root=page.getBoundingClientRect(),columns=w<600?4:w<1000?8:12;
+            const left=Math.max(0,root.left),right=Math.min(w,root.right),span=(right-left)/columns;
+            for(let i=0;i<columns;i++){ctx.fillStyle='#a78bfa12';ctx.fillRect(left+i*span+4,0,Math.max(0,span-8),h);ctx.strokeStyle='#a78bfa55';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(left+i*span,0);ctx.lineTo(left+i*span,h);ctx.stroke();}
+            ctx.setLineDash([]);let count=0;
+            for(const el of page.querySelectorAll(selector)){
+                const r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top>h||r.right<0||r.left>w)continue;
+                const css=getComputedStyle(el);if(css.visibility==='hidden'||css.display==='none'||Number(css.opacity)===0)continue;
+                const type=css.display.includes('grid')?'grid':css.display.includes('flex')?'flex':/^(H[1-6]|P|A)$/.test(el.tagName)?'text':'component';
+                ctx.strokeStyle=colors[type]+'a0';ctx.lineWidth=1;ctx.strokeRect(r.x+.5,r.y+.5,r.width,r.height);count++;
+                if(type==='grid'||type==='flex'){
+                    ctx.setLineDash([3,4]);ctx.strokeStyle=colors[type]+'80';
+                    for(const child of el.children){const cr=child.getBoundingClientRect();if(cr.width&&cr.height)ctx.strokeRect(cr.x,cr.y,cr.width,cr.height);}
+                    ctx.setLineDash([]);
+                }
+            }
+            let detail='';
+            if(st.hover&&page.contains(st.hover)){
+                const el=st.hover,r=el.getBoundingClientRect(),css=getComputedStyle(el);
+                ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(r.x,r.y,r.width,r.height);
+                ctx.strokeStyle='#38bdf8';ctx.lineWidth=1.5;ctx.strokeRect(r.x,r.y,r.width,r.height);
+                const label=name(el)+' · '+Math.round(r.width)+' × '+Math.round(r.height);
+                ctx.font='12px monospace';const tw=ctx.measureText(label).width+12,x=Math.max(0,Math.min(w-tw,r.x)),y=Math.max(0,Math.min(h-20,r.y-21));
+                ctx.fillStyle='#111827';ctx.fillRect(x,y,tw,20);ctx.fillStyle='#fff';ctx.fillText(label,x+6,y+14);
+                detail=' | '+label+' | '+css.display;
+                if(css.display.includes('grid'))detail+=' | columns: '+css.gridTemplateColumns;
+                if(css.display.includes('flex'))detail+=' | '+css.flexDirection+' | gap '+css.gap;
+            }
+            info.textContent=w+' × '+h+' · '+columns+' guide columns · '+count+' visible nodes'+detail;
+        }
+        st.schedule=()=>{if(state===st&&!st.frame)st.frame=requestAnimationFrame(draw);};
+        st.move=e=>{if(layer.contains(e.target))return;st.hover=e.target instanceof Element?e.target.closest(selector):null;st.schedule();};
+        st.observer=new ResizeObserver(st.schedule);st.observer.observe(page);
+        window.addEventListener('scroll',st.schedule,true);window.addEventListener('resize',st.schedule);
+        document.addEventListener('pointermove',st.move,true);st.schedule();
+    }
+    document.addEventListener('keydown',e=>{
+        if(e.repeat||e.ctrlKey||e.metaKey)return;
+        if(e.altKey&&e.code==='KeyX'){e.preventDefault();state?stop():start();}
+        else if(e.key==='Escape'&&state)stop();
+    });
+    window.addEventListener('pagehide',stop);
+})();
+</script>
+
 </body>
 
 </html>
