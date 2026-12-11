@@ -226,7 +226,7 @@ body.loaded .page {
     display: grid;
 
     grid-template-columns:
-        repeat(6, 1fr);
+        repeat(7, minmax(0, 1fr));
 
     background: var(--accent);
 
@@ -1584,6 +1584,76 @@ span {
 }
 
 
+.hire-me {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: min(58svh, 36rem);
+    border-block: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.hire-me-heading,
+.hire-me-details {
+    display: grid;
+    align-content: center;
+    padding: clamp(1.5rem, 5vw, 4.5rem);
+}
+
+.hire-me-heading {
+    border-right: 1px solid var(--border);
+}
+
+.hire-me-heading h2 {
+    font-size: clamp(3rem, 8vw, 9rem);
+    line-height: .9;
+    font-weight: 900;
+    letter-spacing: -.08em;
+    text-transform: uppercase;
+}
+
+.hire-me-details {
+    gap: .85rem;
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    line-height: 1.5;
+}
+
+.hire-me-details p {
+    max-width: 44ch;
+}
+
+.hire-me-availability {
+    font-weight: 700;
+}
+
+.hire-me-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: .5rem;
+}
+
+.hire-me-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .65rem 1rem;
+    border: 1px solid var(--text);
+    text-transform: uppercase;
+    font-size: .75rem;
+    font-weight: 700;
+    transition: background .35s var(--ease), color .35s var(--ease);
+}
+
+.hire-me-actions a:first-child {
+    background: var(--text);
+    color: var(--bg);
+}
+
+.hire-me-actions a:hover {
+    background: var(--accent);
+    color: #111;
+}
+
 /* =========================================================
    FOOTER
 ========================================================= */
@@ -1762,21 +1832,25 @@ span {
 
 
     .nav {
-
-        grid-template-columns:
-            repeat(3, 1fr);
-
+        grid-template-columns: repeat(12, minmax(0, 1fr));
     }
 
-
     .nav-link {
+        grid-column: span 3;
+        min-height: 45px;
+        font-size: 10px;
+    }
 
-        min-height:
-            45px;
+    .nav-link:nth-child(-n+4) {
+        border-bottom: 1px solid var(--border);
+    }
 
-        font-size:
-            10px;
+    .nav-link:nth-child(4) {
+        border-right: 0;
+    }
 
+    .nav-link:nth-last-child(-n+3) {
+        grid-column: span 4;
     }
 
 
@@ -2035,6 +2109,15 @@ span {
 
     }
 
+
+    .hire-me {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hire-me-heading {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
 
     .page > footer {
 

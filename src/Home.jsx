@@ -5,7 +5,17 @@ import { projects } from './projects.js';
 import Inspirations, { InspirationsPreview } from './Inspirations.jsx';
 
 const skills = ['JavaScript', 'TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'Supabase', 'WebSockets', 'Git', 'Linux', 'Neovim', 'AI'];
-const navigation = [['work', 'Work'], ['about', 'About'], ['skills', 'Skills'], ['experience', 'Experience'], ['github', 'GitHub'], ['contact', 'Contact']];
+const navigation = [
+  ['work', 'Work'],
+  ['about', 'About'],
+  ['skills', 'Skills'],
+  ['experience', 'Experience'],
+  ['github', 'GitHub'],
+  ['contact', 'Contact'],
+  ['hire-me', 'Hire Me'],
+];
+const email = 'raat131221@gmail.com';
+const linkedin = 'https://www.linkedin.com/in/piyush-kanojiya-b78340358';
 const experience = [
   ['DevCollective', 'Developer / Builder', 'Current'],
 ];
@@ -136,13 +146,31 @@ function Contact({ isDark, toggleTheme }) {
       <div><div className="eyebrow">06 — Contact</div></div>
       <h2 className="contact-title reveal">LET'S<br />TALK.</h2>
       <div className="contact-bottom">
-        <a className="contact-email magnetic" href="mailto:raat131221@gmail.com" {...magnetic}>raat131221@gmail.com</a>
+        <a className="contact-email magnetic" href={`mailto:${email}`} {...magnetic}>{email}</a>
         <div className="socials">
           <a className="magnetic" href="https://github.com/inputtext" target="_blank" rel="noreferrer" {...magnetic}>GitHub</a>
-          <a className="magnetic" href="https://www.linkedin.com/in/piyush-kanojiya-b78340358" target="_blank" rel="noreferrer" {...magnetic}>LinkedIn</a>
+          <a className="magnetic" href={linkedin} target="_blank" rel="noreferrer" {...magnetic}>LinkedIn</a>
           <button className="magnetic" id="themeButton" type="button" onClick={toggleTheme} {...magnetic}>
             {isDark ? 'Light Mode' : 'Dark Mode'}
           </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HireMe() {
+  return (
+    <section className="hire-me" id="hire-me" aria-labelledby="hire-me-title">
+      <div className="hire-me-heading">
+        <h2 id="hire-me-title" className="reveal">Hire Me</h2>
+      </div>
+      <div className="hire-me-details">
+        <p className="hire-me-availability">Open to software engineering opportunities</p>
+        <p>I build web and mobile apps and enjoy working across interfaces, APIs, and the systems that connect them.</p>
+        <div className="hire-me-actions">
+          <a href={`mailto:${email}?subject=Software%20engineering%20opportunity`}>Email me <span aria-hidden="true">↗</span></a>
+          <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -241,6 +269,7 @@ export default function Home({ isDark, toggleTheme }) {
         </Section>
         <GithubSection />
         <Contact isDark={isDark} toggleTheme={toggleTheme} />
+        <HireMe />
         <footer>
           <span>© 2026 Piyush Kanojiya</span>
           <span>Designed + Built with React</span>
