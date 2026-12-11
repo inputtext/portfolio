@@ -26,6 +26,7 @@ function Section({ id, label, heading, children }) {
 
 function Hero() {
   const orb = useRef(null);
+  const { scrollToSection } = useCurtain();
   useOrb(orb);
 
   return (
@@ -46,8 +47,13 @@ function Hero() {
           </div>
         </div>
         <div className="hero-visual">
-          <div className="orb" ref={orb} />
-          <div className="hero-monogram">PK</div>
+          <div className="orb" ref={orb} aria-hidden="true" />
+          <a className="hero-work-link" href="#work" onClick={event => scrollToSection(event, 'work')}>
+            <span className="hero-work-icon" aria-hidden="true">
+              <span className="hero-work-arrow" />
+            </span>
+            <span>Explore work</span>
+          </a>
           <div className="hero-coordinates">21°08' N / 79°05' E</div>
         </div>
       </section>
