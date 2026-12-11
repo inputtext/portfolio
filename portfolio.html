@@ -2515,7 +2515,7 @@
 
     </style>
 
-</head>
+<style>.hero-visual .hero-explore{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(18px,2.8vw,38px);font-weight:600;letter-spacing:-.04em;line-height:1.2;padding:20px 34px;border:1px solid #111;border-radius:100px;color:#111;background:#ffffff40;backdrop-filter:blur(10px);text-decoration:none;mix-blend-mode:normal;cursor:pointer;touch-action:none;animation:none;transition:background .25s,color .25s}.hero-visual .hero-explore:hover{background:#111;color:#fff}.hero-visual .hero-explore:focus-visible{outline:3px solid white;outline-offset:5px}</style></head>
 
 
 <body>
@@ -2695,9 +2695,7 @@
 
                 <div class="orb"></div>
 
-                <div class="hero-monogram">
-                    PK
-                </div>
+                <a class="hero-monogram hero-explore" href="#work" aria-label="Explore selected work">Explore <span aria-hidden="true">↗</span></a>
 
                 <div class="hero-coordinates">
                     21°08' N / 79°05' E
@@ -5121,12 +5119,12 @@ window.portfolioFX=(()=>{
 /* Black Hole Mode — reversible orbital attraction */
 (()=>{
  const orb=document.querySelector('.hero-visual .orb'),host=orb?.parentElement;if(!orb||!host)return;
- const css=document.createElement('style');css.textContent='.hero-visual .orb{cursor:grab;touch-action:none}.hero-visual .hero-monogram,.hero-visual .hero-coordinates{pointer-events:none}.pk-hole{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}.pk-hole-core{position:absolute;border-radius:50%;background:radial-gradient(circle,#05030c 0%,#080511 48%,#33205b 57%,#b6a0ff 63%,#fff 65%,#9e7cfb 67%,transparent 76%);box-shadow:0 0 45px #7d50ff88;transform:translate(-50%,-50%);opacity:0;transition:opacity .35s}.pk-hole canvas{position:absolute;inset:0;width:100%;height:100%}.pk-hole-label{position:absolute;bottom:16px;left:16px;color:white;background:#161025cc;padding:6px 10px;border-radius:4px;font:10px monospace;letter-spacing:1px}';document.head.append(css);
+ const css=document.createElement('style');css.textContent='.hero-visual .orb{cursor:grab;touch-action:none}.hero-visual .hero-monogram:not(.hero-explore),.hero-visual .hero-coordinates{pointer-events:none}.pk-hole{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}.pk-hole-core{position:absolute;border-radius:50%;background:radial-gradient(circle,#05030c 0%,#080511 48%,#33205b 57%,#b6a0ff 63%,#fff 65%,#9e7cfb 67%,transparent 76%);box-shadow:0 0 45px #7d50ff88;transform:translate(-50%,-50%);opacity:0;transition:opacity .35s}.pk-hole canvas{position:absolute;inset:0;width:100%;height:100%}.pk-hole-label{position:absolute;bottom:16px;left:16px;color:white;background:#161025cc;padding:6px 10px;border-radius:4px;font:10px monospace;letter-spacing:1px}';document.head.append(css);
  orb.tabIndex=0;orb.setAttribute('role','button');orb.setAttribute('aria-label','Hold to activate black hole');orb.setAttribute('aria-pressed','false');orb.title='Hold to bend gravity';
- let timer=0,held=false,active=null,pointer=null;
+ let timer=0,held=false,active=null,pointer=null,suppressExplore=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function stop(){held=false;clearTimeout(timer);timer=0;pointer=null;orb.setAttribute('aria-pressed','false');if(!active)return;const a=active;active=null;cancelAnimationFrame(a.frame);a.observer.disconnect();a.layer.remove();for(const item of a.items){item.el.style.animationPlayState=item.play;item.el.style.visibility=item.visibility;}orb.style.cursor='grab';}
- function start(){if(!held||active)return;const rect=host.getBoundingClientRect(),o=orb.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ function start(){if(!held||active)return;suppressExplore=true;const rect=host.getBoundingClientRect(),o=orb.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const layer=document.createElement('div');layer.className='pk-hole';layer.setAttribute('aria-hidden','true');const canvas=document.createElement('canvas'),core=document.createElement('div'),label=document.createElement('div');core.className='pk-hole-core';label.className='pk-hole-label';label.textContent='GRAVITATIONAL ANOMALY // RELEASE TO RESTORE';layer.append(canvas,core,label);host.append(layer);
  const ctx=canvas.getContext('2d');if(!ctx){layer.remove();return;}const a={layer,frame:0,items:[],observer:new ResizeObserver(stop)};active=a;a.observer.observe(host);let first=true;a.observer.disconnect();a.observer=new ResizeObserver(()=>{if(first){first=false;return;}stop();});a.observer.observe(host);
  const w=rect.width,h=rect.height,cx=o.left+o.width/2-rect.left,cy=o.top+o.height/2-rect.top,r=Math.min(o.width*.35,w*.36,h*.38),dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);core.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+2*r+'px;height:'+2*r+'px;opacity:1';
@@ -5137,7 +5135,7 @@ window.portfolioFX=(()=>{
  }
  function arm(){if(held)return;held=true;timer=setTimeout(start,420);}
  function release(){if(!active){stop();return;}const a=active;held=false;clearTimeout(timer);cancelAnimationFrame(a.frame);a.layer.style.transition='opacity .35s';a.layer.style.opacity='0';for(const item of a.items){item.clone.style.transition='transform .35s ease,opacity .35s';item.clone.style.transform='none';item.clone.style.opacity='1';}setTimeout(()=>{if(active===a)stop();},350);}
- orb.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer=e.pointerId;orb.setPointerCapture(e.pointerId);arm();});for(const type of ['pointerup','pointercancel','lostpointercapture'])orb.addEventListener(type,e=>{if(pointer===e.pointerId)release();});orb.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)arm();}});orb.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();release();}});orb.addEventListener('blur',stop);window.addEventListener('blur',stop);window.addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});document.addEventListener('keydown',e=>{if(e.key==='Escape')stop();});
+ orb.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer=e.pointerId;orb.setPointerCapture(e.pointerId);arm();});for(const type of ['pointerup','pointercancel','lostpointercapture'])orb.addEventListener(type,e=>{if(pointer===e.pointerId)release();});orb.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)arm();}});orb.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();release();}});const explore=host.querySelector('.hero-explore');if(explore){explore.addEventListener('pointerdown',e=>{if(e.button!==0)return;suppressExplore=false;pointer=e.pointerId;explore.setPointerCapture(e.pointerId);arm();});for(const type of ['pointerup','pointercancel','lostpointercapture'])explore.addEventListener(type,e=>{if(pointer===e.pointerId)release();});explore.addEventListener('click',e=>{if(suppressExplore){e.preventDefault();suppressExplore=false;}});}orb.addEventListener('blur',stop);window.addEventListener('blur',stop);window.addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});document.addEventListener('keydown',e=>{if(e.key==='Escape')stop();});
 })();
 </script>
 
