@@ -173,18 +173,3 @@ body::before {
     transform: translateY(-100%);
 
 }
-
-.transition-layer.route-arrival {
-    animation: route-arrival .9s var(--slow);
-}
-
-@keyframes route-arrival {
-    from { transform: translateY(0); }
-    to { transform: translateY(-100%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .transition-layer.route-arrival {
-        animation: none;
-    }
-}

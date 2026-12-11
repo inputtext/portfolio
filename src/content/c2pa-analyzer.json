@@ -1,0 +1,209 @@
+{
+  "slug": "c2pa-analyzer",
+  "number": "002",
+  "name": "C2PA Analyzer",
+  "title": [
+    "C2PA",
+    "Analyzer"
+  ],
+  "category": "Media provenance",
+  "cardCategory": "Media Provenance",
+  "summary": "An image inspector that surfaces EXIF, PNG text and byte-level provenance signals.",
+  "tags": [
+    "Python",
+    "FastAPI",
+    "Pillow",
+    "SQLite"
+  ],
+  "intro": "An image metadata inspector that reports known provenance-related markers and shows which signal triggered the result.",
+  "facts": [
+    {
+      "label": "Status",
+      "value": "Deployed prototype"
+    },
+    {
+      "label": "Role",
+      "value": "Developer"
+    },
+    {
+      "label": "Stack",
+      "value": "Python, FastAPI, Pillow, SQLite, HTML and JavaScript"
+    }
+  ],
+  "links": [
+    {
+      "label": "Live demo",
+      "href": "https://c2pa-media-sanitizer.onrender.com"
+    },
+    {
+      "label": "GitHub repository",
+      "href": "https://github.com/inputtext/ai-media-sanitize"
+    }
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "heading": "Problem Statement",
+      "paragraphs": [
+        "Image provenance is difficult to assess by looking at pixels alone. A reviewer may want to know whether a file contains content-credential markers or software-generated metadata before deciding how much weight to give it. Image formats store those clues in different places, and the available clues vary by file."
+      ]
+    },
+    {
+      "id": "solution",
+      "heading": "Proposed Solution",
+      "paragraphs": [
+        "The browser sends a selected image to the check endpoint. The server combines a byte-marker search with image metadata inspection and returns a detection flag, the scan method and the primary signal when one is found.",
+        "C2PA content credentials can carry claims about an asset and its history. The implemented check flags potential markers. Establishing whether the claims are signed and trustworthy requires a separate manifest and signature validation step."
+      ]
+    },
+    {
+      "id": "architecture",
+      "heading": "System Architecture",
+      "diagrams": [
+        {
+          "caption": "Application components",
+          "nodes": [
+            {
+              "label": "Browser uploader",
+              "detail": "Static HTML and JavaScript"
+            },
+            {
+              "label": "FastAPI check endpoint",
+              "detail": "Multipart upload and JSON response"
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "Pillow",
+                    "detail": "PNG text fields and EXIF Software tag"
+                  }
+                ],
+                [
+                  {
+                    "label": "Byte search",
+                    "detail": "Keyword presence in the uploaded bytes"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "caption": "Analytics data flow",
+          "nodes": [
+            {
+              "label": "Separate media-processing endpoints",
+              "detail": "File output and aggregate counters"
+            },
+            {
+              "label": "SQLite",
+              "detail": "Processing statistics read by the analytics endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "heading": "Application Flowchart",
+      "diagrams": [
+        {
+          "caption": "Request flow",
+          "nodes": [
+            {
+              "label": "Choose an image",
+              "detail": "Send the file to the check endpoint"
+            },
+            {
+              "label": "Inspect the bytes and image metadata",
+              "detail": "Fall back to the byte result if decoding fails"
+            },
+            {
+              "label": "Did either scan find a known signal?",
+              "decision": true
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "Yes · report the primary marker",
+                    "detail": "Return the scan method and source label"
+                  }
+                ],
+                [
+                  {
+                    "label": "No · report no known signal",
+                    "detail": "Return an empty manifest field"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "Read the uploaded image bytes and search for known marker strings.",
+        "Try to open the same bytes with Pillow. Check recognized PNG text keys and the EXIF Software value. If decoding fails, continue with the byte-search result.",
+        "Return a JSON classification and display the trigger in the browser. Interpret the result as a heuristic signal."
+      ]
+    },
+    {
+      "id": "working",
+      "heading": "Internal Working",
+      "modules": [
+        {
+          "term": "Upload and inspection",
+          "detail": "FastAPI reads the multipart upload into memory. Pillow handles image-level fields while the byte scan can still run when decoding fails."
+        },
+        {
+          "term": "Output and analytics",
+          "detail": "The check endpoint returns structured JSON. A separate analytics endpoint queries aggregate processing counters in SQLite."
+        },
+        {
+          "term": "Evidence boundaries",
+          "detail": "The check route uses substring and metadata matches. Its SynthID label reflects a byte match, and the presence of a C2PA marker can occur in non-AI media. A file can also contain no recognized marker."
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "heading": "Technology Decisions",
+      "paragraphs": [
+        "FastAPI serves the browser and exposes the upload API. Pillow reads container metadata without custom image-format parsers. SQLite stores aggregate counters without a separate database service."
+      ]
+    },
+    {
+      "id": "challenges",
+      "heading": "Engineering Challenges",
+      "paragraphs": [
+        "The scan handles two different kinds of evidence. A decoder failure would otherwise discard container-level clues, so the source explicitly keeps the independent byte scan available when Pillow raises an error."
+      ]
+    },
+    {
+      "id": "results",
+      "heading": "Results & Next Steps",
+      "paragraphs": [
+        "The prototype returns hints suitable for initial inspection. A future version could parse standards-compliant manifests, validate signatures and signer trust, and report verified, invalid and unknown states distinctly."
+      ]
+    },
+    {
+      "id": "source",
+      "heading": "Source & Links",
+      "links": [
+        {
+          "label": "FastAPI server",
+          "href": "https://github.com/inputtext/ai-media-sanitize/blob/ae46ec0ff9b0ca052bae3117dac8bb928b6b20a6/backend/server.py"
+        },
+        {
+          "label": "Browser interface",
+          "href": "https://github.com/inputtext/ai-media-sanitize/blob/ae46ec0ff9b0ca052bae3117dac8bb928b6b20a6/backend/public/index.html"
+        },
+        {
+          "label": "Dependencies",
+          "href": "https://github.com/inputtext/ai-media-sanitize/blob/ae46ec0ff9b0ca052bae3117dac8bb928b6b20a6/backend/requirements.txt"
+        }
+      ]
+    }
+  ]
+}

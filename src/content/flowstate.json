@@ -1,0 +1,208 @@
+{
+  "slug": "flowstate",
+  "number": "004",
+  "name": "Flowstate",
+  "title": [
+    "Flow",
+    "State"
+  ],
+  "category": "Workflow systems",
+  "cardCategory": "Workflow Systems",
+  "summary": "A visual workflow editor with dependency validation, queued execution and progress reporting.",
+  "tags": [
+    "React Flow",
+    "Supabase",
+    "Redis",
+    "BullMQ"
+  ],
+  "intro": "A visual workflow editor that stores dependency graphs and runs supported tasks through a job queue.",
+  "facts": [
+    {
+      "label": "Status",
+      "value": "Deployed workflow app"
+    },
+    {
+      "label": "Role",
+      "value": "Developer"
+    },
+    {
+      "label": "Stack",
+      "value": "React Flow, TypeScript, Express, Clerk, Supabase, BullMQ, Redis"
+    }
+  ],
+  "links": [
+    {
+      "label": "Live demo",
+      "href": "https://flowstate-0fkr.onrender.com"
+    },
+    {
+      "label": "GitHub repository",
+      "href": "https://github.com/inputtext/Distributed-Workflow-Automation-Job-Scheduling-Platform"
+    }
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "heading": "Problem Statement",
+      "paragraphs": [
+        "Once a workflow has dependencies, running tasks in input order can start work before its prerequisites finish. A workflow author needs a way to represent those dependencies, reject invalid graphs and follow execution independently of the request that started it."
+      ]
+    },
+    {
+      "id": "solution",
+      "heading": "Proposed Solution",
+      "paragraphs": [
+        "Flowstate models tasks and dependencies as a directed acyclic graph. Users create and save workflows in a canvas, then run supported tasks and review execution status in the workspace.",
+        "The API validates the graph and sends its definition to BullMQ. A worker derives dependency levels and runs ready tasks in bounded parallel batches, recording progress as each batch settles."
+      ]
+    },
+    {
+      "id": "architecture",
+      "heading": "System Architecture",
+      "diagrams": [
+        {
+          "caption": "Application components",
+          "nodes": [
+            {
+              "label": "React Flow workspace",
+              "detail": "Edit nodes and dependencies"
+            },
+            {
+              "label": "Express API on Render",
+              "detail": "Serves the SPA, checks Clerk tokens and receives requests"
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "Supabase Postgres",
+                    "detail": "User-scoped workflow persistence and row-level security"
+                  }
+                ],
+                [
+                  {
+                    "label": "BullMQ / Redis",
+                    "detail": "Queue, job state and progress"
+                  },
+                  {
+                    "label": "BullMQ worker",
+                    "detail": "Executes dependency levels and updates job progress"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "heading": "Application Flowchart",
+      "diagrams": [
+        {
+          "caption": "Request flow",
+          "nodes": [
+            {
+              "label": "Save a workflow graph",
+              "detail": "Store the graph under the signed-in user"
+            },
+            {
+              "label": "Request a run",
+              "detail": "Reload the workflow from Supabase"
+            },
+            {
+              "label": "Is the graph valid and runnable?",
+              "decision": true
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "No · reject the run",
+                    "detail": "Surface invalid dependencies, unavailable execution or unsupported task types"
+                  }
+                ],
+                [
+                  {
+                    "label": "Yes · enqueue",
+                    "detail": "Return a job ID while the worker runs"
+                  },
+                  {
+                    "label": "Report progress",
+                    "detail": "Read status from the execution API"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "The browser sends its Clerk bearer token. Express verifies the token and uses the associated identity for owner-scoped reads and writes.",
+        "On save or run, validate tasks and edges. A topological check detects cycles before the graph reaches the worker.",
+        "The run endpoint submits an executable workflow to the queue and returns an accepted response. The worker calculates dependency levels and updates completed-task counts and result data."
+      ]
+    },
+    {
+      "id": "working",
+      "heading": "Internal Working",
+      "modules": [
+        {
+          "term": "Graph validation",
+          "detail": "The API rejects unknown node types, missing edge endpoints, duplicate dependencies and cycles. The execution endpoint additionally limits which valid task types can be run."
+        },
+        {
+          "term": "Persistence",
+          "detail": "Workflow definitions store their node and edge data in Supabase Postgres. The API uses the caller’s verified token and filters by the owner, backed by row-level policies."
+        },
+        {
+          "term": "Execution scheduling",
+          "detail": "BullMQ stores jobs and status in Redis. The worker uses dependency levels, slices each ready group into batches of up to four and records progress before ending or reporting failure."
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "heading": "Technology Decisions",
+      "paragraphs": [
+        "React Flow handles graph interaction and editing. Supabase separates durable workflow definitions from transient job data in Redis. BullMQ provides asynchronous execution and lets the UI read progress without keeping the run request open."
+      ]
+    },
+    {
+      "id": "challenges",
+      "heading": "Engineering Challenges",
+      "paragraphs": [
+        "The production integration needed the SPA and API to share an origin and the deployment to start a queue consumer. The Render-serving change in source added SPA fallback and an embedded worker option to the Express process."
+      ]
+    },
+    {
+      "id": "results",
+      "heading": "Results & Next Steps",
+      "paragraphs": [
+        "The runner supports log messages, delays and simulated computations. HTTP and conditional nodes can be modeled in the editor, while the execution API rejects them. Adding those executors and separating worker capacity from web capacity are natural next steps."
+      ]
+    },
+    {
+      "id": "source",
+      "heading": "Source & Links",
+      "links": [
+        {
+          "label": "Workflow API",
+          "href": "https://github.com/inputtext/Distributed-Workflow-Automation-Job-Scheduling-Platform/blob/f5b3587d269aca5948f35a5a60a330784568755d/apps/backend/src/server.js"
+        },
+        {
+          "label": "Graph validation",
+          "href": "https://github.com/inputtext/Distributed-Workflow-Automation-Job-Scheduling-Platform/blob/f5b3587d269aca5948f35a5a60a330784568755d/apps/backend/src/validation.js"
+        },
+        {
+          "label": "Queue and worker",
+          "href": "https://github.com/inputtext/Distributed-Workflow-Automation-Job-Scheduling-Platform/blob/f5b3587d269aca5948f35a5a60a330784568755d/apps/backend/src/engine.js"
+        },
+        {
+          "label": "Database migration",
+          "href": "https://github.com/inputtext/Distributed-Workflow-Automation-Job-Scheduling-Platform/blob/f5b3587d269aca5948f35a5a60a330784568755d/supabase/migrations/001_workflows.sql"
+        }
+      ]
+    }
+  ]
+}

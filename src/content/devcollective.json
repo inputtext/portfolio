@@ -1,0 +1,229 @@
+{
+  "slug": "devcollective",
+  "number": "001",
+  "name": "DevCollective",
+  "title": [
+    "Dev",
+    "Collective"
+  ],
+  "category": "Developer community",
+  "cardCategory": "Community",
+  "summary": "A student developer community with learning paths, mentor discovery, community posts and real-time messaging.",
+  "tags": [
+    "React",
+    "Clerk",
+    "Supabase",
+    "WebSockets"
+  ],
+  "intro": "A workspace for college developers to follow learning paths, share work, find mentors and talk to peers.",
+  "facts": [
+    {
+      "label": "Status",
+      "value": "Deployed web app"
+    },
+    {
+      "label": "Role",
+      "value": "Developer"
+    },
+    {
+      "label": "Stack",
+      "value": "React, TypeScript, Express, Clerk, Supabase, WebSockets"
+    }
+  ],
+  "links": [
+    {
+      "label": "Live demo",
+      "href": "https://devcollective-app.onrender.com/"
+    },
+    {
+      "label": "Private GitHub repository",
+      "href": "https://github.com/inputtext/DevCollective"
+    }
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "heading": "Problem Statement",
+      "paragraphs": [
+        "College developers use course material for learning, chat for questions and separate feeds for projects. A student who gets stuck has to find someone with relevant experience, establish context and track replies across those tools. Mentors have the same problem in reverse when trying to understand what a student is building."
+      ]
+    },
+    {
+      "id": "solution",
+      "heading": "Proposed Solution",
+      "paragraphs": [
+        "DevCollective gives students a profile, learning path, categorized community feed, direct conversations and a mentor directory. Faculty and mentors appear in the directory, while an admin workflow handles mentor applications. The dashboard and leaderboard expose reputation points (REP) alongside user profiles.",
+        "AI workspaces include Study Buddy and Project Mentor. The project mentor routes support saving plans, tracking progress and revisiting conversations."
+      ]
+    },
+    {
+      "id": "architecture",
+      "heading": "System Architecture",
+      "diagrams": [
+        {
+          "caption": "Application components",
+          "nodes": [
+            {
+              "label": "React web app",
+              "detail": "Learning, community, mentorship and messaging"
+            },
+            {
+              "label": "Clerk session",
+              "detail": "Signs users in and provides the application identity"
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "Express HTTP API",
+                    "detail": "Profiles, posts, learning, roles and AI"
+                  },
+                  {
+                    "label": "Supabase Postgres",
+                    "detail": "Profile, community and progress records"
+                  }
+                ],
+                [
+                  {
+                    "label": "Node WebSocket service",
+                    "detail": "Token and membership checks"
+                  },
+                  {
+                    "label": "Supabase Postgres",
+                    "detail": "Conversations and message storage"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "caption": "AI request data flow",
+          "nodes": [
+            {
+              "label": "AI workspace",
+              "detail": "Study Buddy or Project Mentor"
+            },
+            {
+              "label": "Authenticated Express route",
+              "detail": "Validates the request and manages saved project artifacts"
+            },
+            {
+              "label": "Gemini / Groq",
+              "detail": "Server-side provider calls, depending on the route and configuration"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "heading": "Application Flowchart",
+      "diagrams": [
+        {
+          "caption": "Request flow",
+          "nodes": [
+            {
+              "label": "Sign in through Clerk",
+              "detail": "Browser obtains a session"
+            },
+            {
+              "label": "Call the profile API",
+              "detail": "Attach the session token"
+            },
+            {
+              "label": "Can the server verify the Clerk session?",
+              "decision": true
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "No · reject",
+                    "detail": "Protected routes return an authentication error"
+                  }
+                ],
+                [
+                  {
+                    "label": "Yes · load profile",
+                    "detail": "Find or create a Supabase row by Clerk user ID"
+                  },
+                  {
+                    "label": "Open the workspace",
+                    "detail": "Load the data for the user’s role and selected page"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "Clerk supplies a session to the React app. An authenticated profile request loads or creates the corresponding Supabase profile.",
+        "Community requests validate fields such as category and post content, save the post, then assemble the response with its author and engagement data.",
+        "Direct messages take a separate WebSocket path. After token and conversation membership checks, the socket service persists events such as new messages and broadcasts updates to relevant clients."
+      ]
+    },
+    {
+      "id": "working",
+      "heading": "Internal Working",
+      "modules": [
+        {
+          "term": "Identity and permissions",
+          "detail": "Clerk handles sessions. Express uses the authenticated user ID for profile updates, limits which fields users may change, and checks admin or faculty access for privileged routes."
+        },
+        {
+          "term": "REP and mentor discovery",
+          "detail": "The profile stores REP and level. The community overview orders profiles by REP, and the leaderboard presents ranking and branch filters. The directory reads mentor and faculty profile records."
+        },
+        {
+          "term": "AI workspace state",
+          "detail": "The browser sends authenticated requests with user input. Server routes validate conversation messages and save Project Mentor records under the signed-in user. Provider failures return a user-facing error."
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "heading": "Technology Decisions",
+      "paragraphs": [
+        "React renders multiple workspace views from a shared auth state. Express owns HTTP validation and authorization. Supabase stores relational application state, and the separately deployed WebSocket service keeps conversation events on a persistent connection."
+      ]
+    },
+    {
+      "id": "challenges",
+      "heading": "Engineering Challenges",
+      "paragraphs": [
+        "Mentor approval involves more than storing a role string. The admin and faculty routes contain separate approval and active-account checks, and role synchronization keeps the application profile aligned with the authentication-side admin identity."
+      ]
+    },
+    {
+      "id": "results",
+      "heading": "Results & Next Steps",
+      "paragraphs": [
+        "The repository contains the web workspace, the HTTP API and a separately configured realtime service. The leaderboard displays recorded profile REP. An evidence-backed reward ledger and auditable reversals would strengthen the reputation model."
+      ]
+    },
+    {
+      "id": "source",
+      "heading": "Source & Links",
+      "links": [
+        {
+          "label": "HTTP API",
+          "href": "https://github.com/inputtext/DevCollective/blob/4493131881c50b241a012d2dc80d0537d49f693d/server.ts"
+        },
+        {
+          "label": "WebSocket service",
+          "href": "https://github.com/inputtext/DevCollective/blob/4493131881c50b241a012d2dc80d0537d49f693d/server/websocket.ts"
+        },
+        {
+          "label": "AI routes",
+          "href": "https://github.com/inputtext/DevCollective/blob/4493131881c50b241a012d2dc80d0537d49f693d/server/aiRoutes.ts"
+        },
+        {
+          "label": "Render configuration",
+          "href": "https://github.com/inputtext/DevCollective/blob/4493131881c50b241a012d2dc80d0537d49f693d/render.yaml"
+        }
+      ]
+    }
+  ]
+}

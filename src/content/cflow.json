@@ -1,0 +1,201 @@
+{
+  "slug": "cflow",
+  "number": "003",
+  "name": "C·FLOW",
+  "title": [
+    "C·FLOW"
+  ],
+  "category": "Compiler education",
+  "cardCategory": "Compiler Education",
+  "summary": "A C and C++ visualizer that turns supported source into a control-flow graph and a step-by-step simulation.",
+  "tags": [
+    "React",
+    "Node.js",
+    "Express"
+  ],
+  "intro": "A C and C++ visualizer that connects source lines to a control-flow graph and a step-by-step execution trace.",
+  "facts": [
+    {
+      "label": "Status",
+      "value": "Deployed analyzer"
+    },
+    {
+      "label": "Role",
+      "value": "Developer"
+    },
+    {
+      "label": "Stack",
+      "value": "React, Vite, Clerk, Node.js, Express"
+    }
+  ],
+  "links": [
+    {
+      "label": "Live demo",
+      "href": "https://cflow-web.onrender.com"
+    },
+    {
+      "label": "GitHub repository",
+      "href": "https://github.com/inputtext/CFlow"
+    }
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "heading": "Problem Statement",
+      "paragraphs": [
+        "Students learning C or C++ can read individual statements while still struggling to predict control flow. A compiler’s output or a debugger’s current line may leave the relationship between branch decisions, loop back edges and variable changes hard to follow."
+      ]
+    },
+    {
+      "id": "solution",
+      "heading": "Proposed Solution",
+      "paragraphs": [
+        "C·FLOW places an editor, control-flow graph and execution controls in one interface. A custom analyzer turns a supported subset of C and C++ into graph nodes, edges and simulated states that the browser can step through."
+      ]
+    },
+    {
+      "id": "architecture",
+      "heading": "System Architecture",
+      "diagrams": [
+        {
+          "caption": "Application components",
+          "nodes": [
+            {
+              "label": "React editor and graph",
+              "detail": "Clerk client gate and source input"
+            },
+            {
+              "label": "Express analysis API",
+              "detail": "Receives language and source text"
+            },
+            {
+              "label": "JavaScript parser",
+              "detail": "Produces structured statement records"
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "Flow builder",
+                    "detail": "Produces branch, loop and exit edges"
+                  }
+                ],
+                [
+                  {
+                    "label": "Execution builder",
+                    "detail": "Interprets the supported statements and records trace snapshots"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "heading": "Application Flowchart",
+      "diagrams": [
+        {
+          "caption": "Request flow",
+          "nodes": [
+            {
+              "label": "Enter C or C++ source",
+              "detail": "Submit the program from the editor"
+            },
+            {
+              "label": "Does the request include source and a supported language?",
+              "decision": true
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "No · return a validation error",
+                    "detail": "Show the error beside the source"
+                  }
+                ],
+                [
+                  {
+                    "label": "Yes · parse and simulate",
+                    "detail": "Return nodes, edges and a trace"
+                  },
+                  {
+                    "label": "Step through the trace",
+                    "detail": "Update the active line, graph node, variables and output"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "The browser submits source text and language to the Node API. The route requires code and accepts C or C++.",
+        "The parser breaks the program into records with source locations and block depth. The graph builder uses the record ordering and nesting to emit transitions.",
+        "The simulator follows the modeled transitions and captures state at each step, with a 5,000-step guard. The browser consumes the response to drive stepping and playback."
+      ]
+    },
+    {
+      "id": "working",
+      "heading": "Internal Working",
+      "modules": [
+        {
+          "term": "Parsing",
+          "detail": "The JavaScript parser recognizes source patterns such as declarations, assignments, conditions, loops and returns. It keeps statement depth and line references for the later stages."
+        },
+        {
+          "term": "Control-flow graph",
+          "detail": "The builder resolves block boundaries, branch continuations and loop back edges. The rendered graph uses the API’s node and edge lists."
+        },
+        {
+          "term": "Execution model",
+          "detail": "The execution builder tracks variable updates, branch outcomes, output and completion. Its behavior is a simulation of supported constructs rather than native compilation and execution."
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "heading": "Technology Decisions",
+      "paragraphs": [
+        "Express hosts the analysis pipeline. Keeping the parser, graph builder and simulator in JavaScript gives the education UI a shared JSON format that carries source lines through the full pipeline. React paints that state as the user scrubs through the trace."
+      ]
+    },
+    {
+      "id": "challenges",
+      "heading": "Engineering Challenges",
+      "paragraphs": [
+        "A conditional at the end of a loop body needs a false branch that returns to the loop condition. The graph builder identifies the enclosing loop and uses its header as the continuation when the local block has no next statement."
+      ]
+    },
+    {
+      "id": "results",
+      "heading": "Results & Next Steps",
+      "paragraphs": [
+        "The deployed source uses a JavaScript parser and simulator. A later Clang AST and CFG integration could improve syntax coverage and make the tool more faithful to real compiler semantics. Native compilation and execution are outside this version’s analysis path."
+      ]
+    },
+    {
+      "id": "source",
+      "heading": "Source & Links",
+      "links": [
+        {
+          "label": "Analyzer route",
+          "href": "https://github.com/inputtext/CFlow/blob/243188facf483e8b441ea423c32750ba30897f61/backend/routes/analyze.js"
+        },
+        {
+          "label": "Parser",
+          "href": "https://github.com/inputtext/CFlow/blob/243188facf483e8b441ea423c32750ba30897f61/backend/analyzer/parser.js"
+        },
+        {
+          "label": "Flow graph builder",
+          "href": "https://github.com/inputtext/CFlow/blob/243188facf483e8b441ea423c32750ba30897f61/backend/analyzer/flowBuilder.js"
+        },
+        {
+          "label": "Execution simulator",
+          "href": "https://github.com/inputtext/CFlow/blob/243188facf483e8b441ea423c32750ba30897f61/backend/analyzer/executionBuilder.js"
+        }
+      ]
+    }
+  ]
+}

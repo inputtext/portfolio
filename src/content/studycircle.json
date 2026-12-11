@@ -1,0 +1,191 @@
+{
+  "slug": "studycircle",
+  "number": "005",
+  "name": "StudyCircle",
+  "title": [
+    "Study",
+    "Circle"
+  ],
+  "category": "Learning tools",
+  "cardCategory": "Learning Tools",
+  "summary": "A signed-in study dashboard with a study map and a Groq-powered question-and-answer workspace.",
+  "tags": [
+    "React",
+    "Clerk",
+    "Express",
+    "Groq"
+  ],
+  "intro": "A study dashboard with a navigable study map and an authenticated AI question workspace.",
+  "facts": [
+    {
+      "label": "Status",
+      "value": "Deployed early release"
+    },
+    {
+      "label": "Role",
+      "value": "Developer"
+    },
+    {
+      "label": "Stack",
+      "value": "React, Vite, Express, Clerk, Groq"
+    }
+  ],
+  "links": [
+    {
+      "label": "Live demo",
+      "href": "https://studycircle-web.onrender.com"
+    },
+    {
+      "label": "GitHub repository",
+      "href": "https://github.com/inputtext/machinecoding"
+    }
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "heading": "Problem Statement",
+      "paragraphs": [
+        "Students switch between topic lists and separate tools when they hit a question during revision. A short path from the study map to a relevant question-and-answer interface makes it easier to keep moving through a session."
+      ]
+    },
+    {
+      "id": "solution",
+      "heading": "Proposed Solution",
+      "paragraphs": [
+        "StudyCircle combines a dashboard, a study map backed by bundled study data, and a general-purpose chat assistant. Clerk gates entry to the dashboard, and the chat route verifies the session independently on the server."
+      ]
+    },
+    {
+      "id": "architecture",
+      "heading": "System Architecture",
+      "diagrams": [
+        {
+          "caption": "Application components",
+          "nodes": [
+            {
+              "label": "React dashboard",
+              "detail": "Bundled study map and chat UI"
+            },
+            {
+              "label": "Clerk session",
+              "detail": "Sign-in state and session token"
+            },
+            {
+              "label": "Express chat API",
+              "detail": "Rate limit, session verification and message validation"
+            },
+            {
+              "label": "Groq",
+              "detail": "Server-side model request and generated reply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "heading": "Application Flowchart",
+      "diagrams": [
+        {
+          "caption": "Request flow",
+          "nodes": [
+            {
+              "label": "Ask a question",
+              "detail": "Request a Clerk token and send the browser conversation"
+            },
+            {
+              "label": "Is the session valid and the chat payload usable?",
+              "decision": true
+            },
+            {
+              "branches": [
+                [
+                  {
+                    "label": "No · return an error",
+                    "detail": "Prompt for sign-in or a usable message"
+                  }
+                ],
+                [
+                  {
+                    "label": "Yes · call Groq",
+                    "detail": "Apply the server-owned study prompt"
+                  },
+                  {
+                    "label": "Display the reply",
+                    "detail": "Append the model response to the browser conversation"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "The user signs in with Clerk, which opens the dashboard. The chat component obtains a session token for the request.",
+        "Express applies a per-IP limit, verifies the session, and filters and bounds the submitted message history. A usable request ends with a user message.",
+        "The server sends the cleaned conversation to Groq with its study-assistant prompt. The UI appends the returned reply or displays an error message."
+      ]
+    },
+    {
+      "id": "working",
+      "heading": "Internal Working",
+      "modules": [
+        {
+          "term": "Dashboard",
+          "detail": "React renders the landing page, signed-in experience and study map. Study topics are bundled with the client."
+        },
+        {
+          "term": "Authentication and chat",
+          "detail": "Client and server share Clerk as an identity provider. The API accepts recent user and assistant turns and keeps its own system instruction and API key on the server."
+        },
+        {
+          "term": "Provider responses",
+          "detail": "The Groq service parses the returned text and model name, maps provider failures into API responses and applies a request timeout. The current chat path has no server-side conversation database."
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "heading": "Technology Decisions",
+      "paragraphs": [
+        "Vite builds the React client. Express serves the chat API and isolates provider credentials from the browser. Clerk handles identity, while Groq supplies the model through a server-side completion request."
+      ]
+    },
+    {
+      "id": "challenges",
+      "heading": "Engineering Challenges",
+      "paragraphs": [
+        "The Render build needed the Vite React plugin when installing production dependencies. The deployed fix moved that plugin into the client’s runtime dependency set so the build could resolve it."
+      ]
+    },
+    {
+      "id": "results",
+      "heading": "Results & Next Steps",
+      "paragraphs": [
+        "The signed-in dashboard and general-purpose assistant are implemented. The repository describes document uploads, document-grounded answers and realtime study rooms as future milestones."
+      ]
+    },
+    {
+      "id": "source",
+      "heading": "Source & Links",
+      "links": [
+        {
+          "label": "Project documentation",
+          "href": "https://github.com/inputtext/machinecoding/blob/c474f849a483fd674edf70d87067096098cd8480/README.md"
+        },
+        {
+          "label": "App and sign-in gate",
+          "href": "https://github.com/inputtext/machinecoding/blob/c474f849a483fd674edf70d87067096098cd8480/client/src/App.jsx"
+        },
+        {
+          "label": "Chat API",
+          "href": "https://github.com/inputtext/machinecoding/blob/c474f849a483fd674edf70d87067096098cd8480/server/src/routes/ai.routes.js"
+        },
+        {
+          "label": "Groq integration",
+          "href": "https://github.com/inputtext/machinecoding/blob/c474f849a483fd674edf70d87067096098cd8480/server/src/services/groq.service.js"
+        }
+      ]
+    }
+  ]
+}
