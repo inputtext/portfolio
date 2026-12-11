@@ -1488,6 +1488,8 @@ span {
     flex-direction:
         column;
 
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+
     justify-content:
         space-between;
 
@@ -1499,9 +1501,9 @@ span {
     font-size:
         clamp(5rem, 14vw, 16rem);
 
-    line-height: .72;
+    line-height: .94;
 
-    letter-spacing: -.1em;
+    letter-spacing: -.04em;
 
     font-weight: 900;
 
