@@ -4695,6 +4695,105 @@
     </script>
 
 
+
+<script>
+/* Gravity Mode — isolated, reversible Easter egg */
+(() => {
+    let typed = '', active = null;
+    const selector = '.brand, .nav, .hero-copy, .hero-visual, .section-title, article, section a, section p, section h3, footer';
+    function restore() {
+        if (!active) return;
+        const state = active;
+        active = null;
+        cancelAnimationFrame(state.frame);
+        state.layer.remove();
+        state.hidden.forEach(([el, value, priority]) => {
+            if (value) el.style.setProperty('visibility', value, priority);
+            else el.style.removeProperty('visibility');
+        });
+        if (state.overflow) document.documentElement.style.setProperty('overflow', state.overflow, state.priority);
+        else document.documentElement.style.removeProperty('overflow');
+        if (state.focus && state.focus.isConnected) state.focus.focus({preventScroll:true});
+    }
+    function start() {
+        if (active) return;
+        const width = innerWidth, height = innerHeight;
+        const layer = document.createElement('div');
+        layer.style.cssText = 'position:fixed;inset:0;z-index:2147483646;overflow:hidden;pointer-events:none;isolation:isolate;';
+        const state = {layer, hidden:[], bodies:[], frame:0, focus:document.activeElement,
+            overflow:document.documentElement.style.getPropertyValue('overflow'),
+            priority:document.documentElement.style.getPropertyPriority('overflow')};
+        active = state;
+        const candidates = [...document.querySelectorAll('.page ' + selector.split(', ').join(', .page '))].filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height && getComputedStyle(el).visibility === 'visible';
+        });
+        const elements = candidates.filter(el => !candidates.some(parent => parent !== el && parent.contains(el)));
+        elements.forEach(el => {
+            const r = el.getBoundingClientRect();
+            const clone = el.cloneNode(true);
+            const originals = [el, ...el.querySelectorAll('*')];
+            const copies = [clone, ...clone.querySelectorAll('*')];
+            originals.forEach((original, i) => {
+                const copy = copies[i], css = getComputedStyle(original);
+                for (const prop of css) copy.style.setProperty(prop, css.getPropertyValue(prop));
+                copy.removeAttribute('id');
+                copy.removeAttribute('autofocus');
+                copy.style.setProperty('animation','none','important');
+                copy.style.setProperty('transition','none','important');
+            });
+            clone.setAttribute('aria-hidden','true');
+            clone.inert = true;
+            Object.assign(clone.style,{position:'absolute',left:'0px',top:'0px',right:'auto',bottom:'auto',margin:'0',width:r.width+'px',height:r.height+'px',boxSizing:'border-box',transformOrigin:'center',visibility:'visible'});
+            layer.append(clone);
+            state.hidden.push([el,el.style.getPropertyValue('visibility'),el.style.getPropertyPriority('visibility')]);
+            el.style.setProperty('visibility','hidden','important');
+            state.bodies.push({clone,x:r.left,y:r.top,w:r.width,h:r.height,vx:(Math.random()-.5)*180,vy:-Math.random()*100,a:0,spin:(Math.random()-.5)*90});
+        });
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Restore Gravity · Esc';
+        button.style.cssText = 'position:absolute;top:16px;right:16px;z-index:2;pointer-events:auto;padding:12px 18px;border:1px solid currentColor;border-radius:8px;background:var(--bg,#fff);color:var(--text,#222);font:inherit;cursor:pointer;';
+        button.addEventListener('click',restore);
+        layer.append(button);
+        document.body.append(layer);
+        document.documentElement.style.setProperty('overflow','hidden','important');
+        button.focus({preventScroll:true});
+        let last = performance.now();
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function tick(now) {
+            if (active !== state) return;
+            const dt = Math.min((now-last)/1000,.032); last=now;
+            let moving = false;
+            state.bodies.forEach(b => {
+                const floor = Math.max(0,innerHeight-b.h), wall = Math.max(0,innerWidth-b.w);
+                if (reduced) { b.y=floor; b.x=Math.max(0,Math.min(wall,b.x)); b.a=0; }
+                else {
+                    b.vy += 1700*dt; b.y += b.vy*dt; b.x += b.vx*dt; b.a += b.spin*dt;
+                    if(b.x<0 || b.x>wall){b.x=Math.max(0,Math.min(wall,b.x));b.vx*=-.45;}
+                    if(b.y>=floor){b.y=floor;b.vy=Math.abs(b.vy)>45?-Math.abs(b.vy)*.38:0;b.vx*=.88;b.spin*=.85;}
+                    if(Math.abs(b.vx)<2)b.vx=0;
+                    if(Math.abs(b.spin)<2)b.spin=0;
+                    moving ||= b.y<floor || !!b.vy || !!b.vx || !!b.spin;
+                }
+                b.clone.style.transform='translate3d('+b.x+'px,'+b.y+'px,0) rotate('+b.a+'deg)';
+            });
+            if(moving) state.frame=requestAnimationFrame(tick);
+        }
+        tick(last);
+    }
+    document.addEventListener('keydown', event => {
+        if(event.key==='Escape' && active){restore();return;}
+        if(event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
+        if(event.key.length!==1)return;
+        typed=(typed+event.key.toLowerCase()).slice(-7);
+        if(typed==='gravity'){typed='';active?restore():start();}
+    });
+    window.addEventListener('resize',restore);
+    window.addEventListener('pagehide',restore);
+})();
+</script>
+
 </body>
 
 </html>
