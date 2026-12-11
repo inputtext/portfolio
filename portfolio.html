@@ -4926,6 +4926,78 @@
 })();
 </script>
 
+
+<script>
+/* Matrix Mode — reversible digital rain */
+(() => {
+    let typed='',state=null;
+    const glyphs=Array.from('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン<>/{}[]+=*');
+    function stop(){
+        if(!state)return;
+        const old=state;state=null;cancelAnimationFrame(old.frame);
+        window.removeEventListener('resize',old.resize);
+        old.layer.remove();
+        if(old.focus?.isConnected)old.focus.focus({preventScroll:true});
+    }
+    function start(){
+        if(state)return;
+        const layer=document.createElement('div');
+        layer.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#020704;overflow:hidden;isolation:isolate;';
+        layer.setAttribute('role','dialog');layer.setAttribute('aria-label','Matrix digital rain');
+        const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
+        canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;';
+        const ctx=canvas.getContext('2d');if(!ctx)return;
+        const hud=document.createElement('div');
+        hud.style.cssText='position:absolute;top:18px;left:18px;color:#75ffad;font:11px/1.7 monospace;letter-spacing:2px;pointer-events:none;text-shadow:0 0 10px #00ff66;';
+        hud.textContent='MATRIX // SYSTEM ONLINE';
+        const button=document.createElement('button');button.type='button';button.textContent='EXIT MATRIX [ESC]';
+        button.style.cssText='position:absolute;top:18px;right:18px;padding:10px 13px;border:1px solid #267a48;border-radius:4px;background:#03150de8;color:#aaffc7;font:11px monospace;letter-spacing:1px;cursor:pointer;';
+        button.addEventListener('click',stop);
+        layer.append(canvas,hud,button);document.body.append(layer);
+        const st={layer,frame:0,focus:document.activeElement};state=st;button.focus({preventScroll:true});
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let w,h,size,streams,last=0;
+        const pick=()=>glyphs[Math.floor(Math.random()*glyphs.length)];
+        st.resize=()=>{
+            w=innerWidth;h=innerHeight;size=w<600?15:18;
+            const dpr=Math.min(devicePixelRatio||1,2);
+            canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+            ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#020704';ctx.fillRect(0,0,w,h);
+            streams=Array.from({length:Math.ceil(w/size)},(_,i)=>({x:i*size,y:Math.random()*h-h*.45,speed:65+Math.random()*190,length:8+Math.floor(Math.random()*22),chars:Array.from({length:32},pick)}));
+            if(reduced)draw(performance.now());
+        };
+        function draw(now){
+            if(state!==st)return;
+            const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+            ctx.fillStyle='#020704';ctx.fillRect(0,0,w,h);
+            ctx.font=size+'px monospace';ctx.textBaseline='top';
+            for(const stream of streams){
+                if(!reduced){stream.y+=stream.speed*dt;if(Math.random()<.18)stream.chars[Math.floor(Math.random()*stream.chars.length)]=pick();}
+                if(stream.y-stream.length*size>h){stream.y=-Math.random()*h*.55;stream.speed=65+Math.random()*190;}
+                const head=Math.floor(stream.y/size)*size;
+                for(let j=stream.length-1;j>=0;j--){
+                    const y=head-j*size;if(y< -size||y>h)continue;
+                    const fade=Math.pow(1-j/stream.length,1.8);
+                    ctx.fillStyle=j===0?'#d8ffe5':j===1?'#73ffa5':'rgba(0,235,94,'+(fade*.8)+')';
+                    ctx.fillText(stream.chars[j%stream.chars.length],stream.x,y);
+                }
+            }
+            if(!reduced)st.frame=requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize',st.resize);st.resize();
+        if(!reduced)st.frame=requestAnimationFrame(draw);
+    }
+    document.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&state){stop();return;}
+        if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
+        if(e.key.length!==1)return;
+        typed=(typed+e.key.toLowerCase()).slice(-6);
+        if(typed==='matrix'){typed='';state?stop():start();}
+    });
+    window.addEventListener('pagehide',stop);
+})();
+</script>
+
 </body>
 
 </html>
