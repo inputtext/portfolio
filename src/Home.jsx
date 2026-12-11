@@ -7,7 +7,6 @@ import Inspirations, { InspirationsPreview } from './Inspirations.jsx';
 const skills = ['JavaScript', 'TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'Supabase', 'WebSockets', 'Git', 'Linux', 'Neovim', 'AI'];
 const navigation = [['work', 'Work'], ['about', 'About'], ['skills', 'Skills'], ['experience', 'Experience'], ['github', 'GitHub'], ['contact', 'Contact']];
 const experience = [
-  ['Aeonaxy', 'Software Development', 'Internship'],
   ['DevCollective', 'Developer / Builder', 'Current'],
 ];
 const marquee = 'SOFTWARE · DESIGN · SYSTEMS · MOBILE · WEB · AI ·';
