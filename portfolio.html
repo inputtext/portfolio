@@ -4700,7 +4700,7 @@
 /* Gravity Mode — isolated, reversible Easter egg */
 (() => {
     let typed = '', active = null;
-    const selector = '.brand, .nav, .hero-copy, .hero-visual, .section-title, article, section a, section p, section h3, footer';
+    const selector = '.brand h1, .brand a, .nav a, .hero-title, .hero-description, .hero-location, .hero-visual, .section-title, article, section a, section p, section h3, footer';
     function restore() {
         if (!active) return;
         const state = active;
@@ -4729,7 +4729,7 @@
             return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height && getComputedStyle(el).visibility === 'visible';
         });
         const elements = candidates.filter(el => !candidates.some(parent => parent !== el && parent.contains(el)));
-        elements.forEach(el => {
+        elements.forEach((el, index) => {
             const r = el.getBoundingClientRect();
             const clone = el.cloneNode(true);
             const originals = [el, ...el.querySelectorAll('*')];
@@ -4745,21 +4745,48 @@
             clone.setAttribute('aria-hidden','true');
             clone.inert = true;
             Object.assign(clone.style,{position:'absolute',left:'0px',top:'0px',right:'auto',bottom:'auto',margin:'0',width:r.width+'px',height:r.height+'px',boxSizing:'border-box',transformOrigin:'center',visibility:'visible'});
-            layer.append(clone);
+            const shell = document.createElement('div');
+            shell.style.cssText = 'position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform;';
+            shell.style.width = r.width+'px'; shell.style.height = r.height+'px';
+            clone.style.pointerEvents = 'none';
+            clone.style.transform = 'none';
+            shell.append(clone); layer.append(shell);
             state.hidden.push([el,el.style.getPropertyValue('visibility'),el.style.getPropertyPriority('visibility')]);
             el.style.setProperty('visibility','hidden','important');
-            state.bodies.push({clone,x:r.left,y:r.top,w:r.width,h:r.height,vx:(Math.random()-.5)*180,vy:-Math.random()*100,a:0,spin:(Math.random()-.5)*90});
+            const body = {clone:shell,x:r.left,y:r.top,w:r.width,h:r.height,vx:(Math.random()-.5)*100,vy:-Math.random()*70,a:0,spin:(Math.random()-.5)*45,delay:Math.min(index*45,650),held:false};
+            state.bodies.push(body);
+            shell.addEventListener('pointerdown', e => {
+                if (e.button !== 0 || state.drag) return;
+                e.preventDefault(); shell.setPointerCapture(e.pointerId);
+                state.drag={body,id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
+                body.held=true; body.delay=0; body.vx=body.vy=body.spin=0; shell.style.cursor='grabbing';
+            });
+            shell.addEventListener('pointermove', e => {
+                const d=state.drag; if(!d || d.id!==e.pointerId || d.body!==body)return;
+                const now=performance.now(), dt=Math.max(12,now-d.t)/1000;
+                const dx=e.clientX-d.x,dy=e.clientY-d.y;
+                body.x+=dx;body.y+=dy;
+                body.vx=Math.max(-1800,Math.min(1800,dx/dt));body.vy=Math.max(-1800,Math.min(1800,dy/dt));
+                d.x=e.clientX;d.y=e.clientY;d.t=now;
+            });
+            const release=e=>{
+                const d=state.drag;if(!d||d.id!==e.pointerId||d.body!==body)return;
+                if(e.type!=='pointerup'||performance.now()-d.t>100)body.vx=body.vy=0;
+                body.held=false;body.spin=body.vx*.045;state.drag=null;shell.style.cursor='grab';
+            };
+            shell.addEventListener('pointerup',release);shell.addEventListener('pointercancel',release);shell.addEventListener('lostpointercapture',release);
         });
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = 'Restore Gravity · Esc';
-        button.style.cssText = 'position:absolute;top:16px;right:16px;z-index:2;pointer-events:auto;padding:12px 18px;border:1px solid currentColor;border-radius:8px;background:var(--bg,#fff);color:var(--text,#222);font:inherit;cursor:pointer;';
+        button.textContent = '↗ Restore gravity · Esc';
+        button.style.cssText = 'position:absolute;top:16px;right:16px;z-index:9999;pointer-events:auto;padding:12px 18px;border:1px solid currentColor;border-radius:8px;background:var(--bg,#fff);color:var(--text,#222);font:inherit;cursor:pointer;';
         button.addEventListener('click',restore);
         layer.append(button);
         document.body.append(layer);
         document.documentElement.style.setProperty('overflow','hidden','important');
         button.focus({preventScroll:true});
         let last = performance.now();
+        const born=last;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         function tick(now) {
             if (active !== state) return;
@@ -4768,17 +4795,39 @@
             state.bodies.forEach(b => {
                 const floor = Math.max(0,innerHeight-b.h), wall = Math.max(0,innerWidth-b.w);
                 if (reduced) { b.y=floor; b.x=Math.max(0,Math.min(wall,b.x)); b.a=0; }
-                else {
-                    b.vy += 1700*dt; b.y += b.vy*dt; b.x += b.vx*dt; b.a += b.spin*dt;
+                else if (!b.held && now-born>=b.delay) {
+                    b.vy += 1250*dt; b.y += b.vy*dt; b.x += b.vx*dt; b.a += b.spin*dt;
                     if(b.x<0 || b.x>wall){b.x=Math.max(0,Math.min(wall,b.x));b.vx*=-.45;}
                     if(b.y>=floor){b.y=floor;b.vy=Math.abs(b.vy)>45?-Math.abs(b.vy)*.38:0;b.vx*=.88;b.spin*=.85;}
                     if(Math.abs(b.vx)<2)b.vx=0;
                     if(Math.abs(b.spin)<2)b.spin=0;
                     moving ||= b.y<floor || !!b.vy || !!b.vx || !!b.spin;
                 }
+                
+            });
+            if(!reduced) {
+                for(let pass=0;pass<3;pass++) for(let i=0;i<state.bodies.length;i++) for(let j=i+1;j<state.bodies.length;j++){
+                    const a=state.bodies[i],b=state.bodies[j];
+                    if(now-born<a.delay||now-born<b.delay||a.held&&b.held)continue;
+                    const dx=(b.x+b.w/2)-(a.x+a.w/2),dy=(b.y+b.h/2)-(a.y+a.h/2);
+                    const ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
+                    if(ox<=0||oy<=0)continue;
+                    const horizontal=ox<oy, sign=(horizontal?dx:dy)>=0?1:-1;
+                    const ia=a.held?0:1/Math.max(1,a.w*a.h),ib=b.held?0:1/Math.max(1,b.w*b.h),sum=ia+ib;
+                    if(!sum)continue;
+                    const overlap=(horizontal?ox:oy)*sign;
+                    const pos=horizontal?'x':'y',vel=horizontal?'vx':'vy';
+                    a[pos]-=overlap*ia/sum;b[pos]+=overlap*ib/sum;
+                    const relative=(b[vel]-a[vel])*sign;
+                    if(relative<0){const impulse=-1.25*relative/sum*sign;a[vel]-=impulse*ia;b[vel]+=impulse*ib;}
+                }
+            }
+            state.bodies.forEach(b=>{
+                b.x=Math.max(0,Math.min(Math.max(0,innerWidth-b.w),b.x));
+                b.y=Math.max(-b.h*.5,Math.min(Math.max(0,innerHeight-b.h),b.y));
                 b.clone.style.transform='translate3d('+b.x+'px,'+b.y+'px,0) rotate('+b.a+'deg)';
             });
-            if(moving) state.frame=requestAnimationFrame(tick);
+            state.frame=requestAnimationFrame(tick);
         }
         tick(last);
     }
