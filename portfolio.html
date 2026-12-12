@@ -4157,9 +4157,7 @@ footer{flex-wrap:wrap;gap:12px}
 
 
                         let extras=document.getElementById('case-project-links');if(!extras){extras=document.createElement('div');extras.id='case-project-links';extras.style.cssText='margin:28px 0;line-height:1.65';document.querySelector('#caseStudy .case-grid').after(extras);}extras.replaceChildren();extras.hidden=!data.url;if(data.url){const detail=document.createElement('p');detail.textContent=data.detail;extras.append(detail);for(const [label,url] of [['Live project ↗',data.url],['Source code ↗',data.repo]]){const link=document.createElement('a');link.textContent=label;link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='display:inline-block;margin:12px 20px 0 0;color:inherit;text-decoration:underline';extras.append(link);}}
-                        caseStudy.classList.add(
-                            "open"
-                        );
+                        if(window.portfolioCaseOpen) window.portfolioCaseOpen(project,caseStudy); else caseStudy.classList.add("open");
 
 
                         document.body.classList.add(
@@ -4179,6 +4177,7 @@ footer{flex-wrap:wrap;gap:12px}
 
 
         function closeCaseStudy() {
+            window.portfolioCaseCancel?.();
 
             caseStudy.classList.remove(
                 "open"
@@ -4617,7 +4616,7 @@ footer{flex-wrap:wrap;gap:12px}
 <script>
 window.portfolioFX=(()=>{
  const pending={};
- const libs={Matter:'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js',PIXI:'https://cdn.jsdelivr.net/npm/pixi.js@7.4.3/dist/pixi.min.js',gsap:'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'};
+ const libs={Matter:'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js',PIXI:'https://cdn.jsdelivr.net/npm/pixi.js@7.4.3/dist/pixi.min.js',gsap:'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js',ScrollTrigger:'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js',Flip:'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js'};
  return name=>window[name]?Promise.resolve(window[name]):pending[name]||(pending[name]=new Promise((resolve,reject)=>{
  const tag=document.createElement('script');tag.src=libs[name];tag.async=true;
  const timer=setTimeout(()=>{tag.remove();reject(new Error('Library timeout'));},8000);
@@ -5120,9 +5119,19 @@ window.addEventListener('pagehide',close);
 /* Desktop Lenis enhancement — native touch and reduced-motion fallback. */
 (()=>{const desktop=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let instance=null,loading=false;
 const blocked=()=>document.querySelector('dialog[open],.case-study.open,.case-study.active,.case-study.show,.easter.show,.pk-source,.pk-hire,.pk-night')||document.documentElement.style.overflow==='hidden'||document.body.style.overflow==='hidden';
-function sync(){if(!desktop.matches||reduced.matches){if(instance){instance.destroy();instance=null;}return;}if(instance||loading)return;if(!window.Lenis){loading=true;const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js';script.onload=()=>{loading=false;if(window.Lenis)sync()};script.onerror=()=>{loading=false;};document.head.append(script);return;}try{instance=new window.Lenis({autoRaf:true,lerp:.11,smoothWheel:true,syncTouch:false,wheelMultiplier:1,prevent:node=>Boolean(blocked()||node.closest?.('[data-lenis-prevent],#caseStudy,.github-heatmap-viewport,#mochi-companion,dialog')||(node instanceof HTMLElement&&/(auto|scroll)/.test(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+1))});}catch(e){console.warn('Lenis unavailable; using native scrolling',e);}}
+function sync(){if(!desktop.matches||reduced.matches){if(instance){instance.destroy();instance=null;}return;}if(instance||loading)return;if(!window.Lenis){loading=true;const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js';script.onload=()=>{loading=false;if(window.Lenis)sync()};script.onerror=()=>{loading=false;};document.head.append(script);return;}try{instance=new window.Lenis({autoRaf:true,lerp:0.200,smoothWheel:true,wheelMultiplier:0.9,syncTouch:false,prevent:node=>Boolean(blocked()||node.closest?.('[data-lenis-prevent],#caseStudy,.github-heatmap-viewport,#mochi-companion,dialog')||(node instanceof HTMLElement&&/(auto|scroll)/.test(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+1))});instance.on('scroll',()=>window.ScrollTrigger?.update());}catch(e){console.warn('Lenis unavailable; using native scrolling',e);}}
 window.portfolioScrollTo=(target,options={})=>{if(instance&&!blocked()){instance.scrollTo(target,{offset:options.offset||0});}else if(typeof target==='number'){window.scrollTo({top:target,behavior:reduced.matches?'auto':'smooth'});}else{target.scrollIntoView({behavior:reduced.matches?'auto':'smooth'});}};
 desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);sync();
+})();
+</script>
+<script>
+/* Progressive GSAP enhancements; original transitions remain the fallback. */
+(()=>{const media=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let context,flight,restore,loading=false;const enabled=()=>media.matches&&!reduced.matches;
+function cancel(){if(flight){flight.kill();flight=null;}if(restore){restore();restore=null;}}
+window.portfolioCaseCancel=cancel;
+window.portfolioCaseOpen=(project,panel)=>{cancel();if(!enabled()||!window.Flip||!window.gsap){panel.classList.add('open');return;}const previous=panel.getAttribute('style');const rect=project.getBoundingClientRect();const reset=()=>{if(previous===null)panel.removeAttribute('style');else panel.setAttribute('style',previous);};try{panel.style.transition='none';panel.style.transform='none';panel.style.inset='auto';panel.style.top=rect.top+'px';panel.style.left=rect.left+'px';panel.style.width=rect.width+'px';panel.style.height=rect.height+'px';const state=Flip.getState(panel);reset();panel.style.transition='none';panel.classList.add('open');panel.scrollTop=0;restore=reset;flight=Flip.from(state,{duration:.65,ease:'power3.inOut',scale:true,absolute:false,onComplete:()=>{flight=null;if(restore){restore();restore=null;}}});}catch(e){reset();panel.classList.add('open');}};
+async function setup(){if(!enabled()){context?.revert();context=null;cancel();return;}if(context||loading)return;loading=true;try{const gsap=await portfolioFX('gsap');const results=await Promise.allSettled([portfolioFX('ScrollTrigger'),portfolioFX('Flip')]);if(results[1].status==='fulfilled')gsap.registerPlugin(results[1].value);if(!enabled()||results[0].status!=='fulfilled')return;gsap.registerPlugin(results[0].value);context=gsap.context(()=>{document.querySelectorAll('.section-title,.project-name').forEach((el,i)=>{gsap.fromTo(el,{y:18,opacity:.65},{y:0,opacity:1,duration:.65,delay:el.matches('.project-name')?(i%4)*.045:0,ease:'power2.out',immediateRender:false,clearProps:'transform,opacity',scrollTrigger:{trigger:el,start:'top 92%',once:true}});});});ScrollTrigger.refresh();}catch(e){console.warn('Optional GSAP enhancements unavailable',e);}finally{loading=false;}}
+media.addEventListener('change',setup);reduced.addEventListener('change',setup);setup();
 })();
 </script>
 </body>
