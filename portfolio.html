@@ -2554,6 +2554,24 @@ footer{flex-wrap:wrap;gap:12px}
 @media(max-width:900px){.project-name{font-size:clamp(1.4rem,4.5vw,3.5rem)}}
 @media(max-width:600px){.brand h1{font-size:clamp(1.5rem,7.5vw,3rem)}.project-name{font-size:clamp(1.25rem,5.7vw,2.6rem);line-height:1.2}.hero-title,.section-title{font-size:clamp(1.4rem,6vw,2.6rem)}.contact-title{font-size:clamp(1.8rem,11vw,4rem)}.case-title{font-size:clamp(1.5rem,6vw,3rem)}}
 </style>
+<style id="desktop-shortcuts">
+.nav .shortcut-trigger,.shortcut-panel{display:none}
+@media(min-width:801px) and (hover:hover) and (pointer:fine){
+.nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+.nav .shortcut-trigger{display:flex;background:none;color:inherit;font:inherit;font-size:12px;font-weight:600;text-transform:uppercase;border:0;cursor:pointer;min-width:0}
+.nav .nav-link[href="#contact"]{border-right:1px solid var(--border)}
+.shortcut-panel[open]{display:block;position:fixed;inset:0;margin:auto;width:min(740px,calc(100vw - 48px));max-height:85vh;overflow:auto;background:var(--accent);color:var(--text);border:1px solid var(--border);padding:24px;font-family:inherit;z-index:10000}
+.shortcut-panel::backdrop{background:#15121bc4;backdrop-filter:blur(5px)}
+.shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.shortcut-head h2{font-size:clamp(20px,3vw,32px);margin:0}
+.shortcut-panel p{font-size:12px;line-height:1.6;margin:8px 0 16px}
+.shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border)}
+.shortcut-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px;background:var(--accent);color:var(--text);border:0;text-align:left;font:inherit;cursor:pointer}
+.shortcut-item:hover,.shortcut-item:focus-visible{background:var(--text);color:var(--accent)}
+.shortcut-item strong{font-size:13px}.shortcut-item small{font-size:11px;line-height:1.5}.shortcut-item kbd{font:inherit;font-size:11px;border:1px solid currentColor;padding:3px 6px}
+.shortcut-close{background:none;border:1px solid currentColor;color:inherit;font:inherit;padding:8px;cursor:pointer}
+}
+</style>
 </head>
 
 
@@ -2672,7 +2690,8 @@ footer{flex-wrap:wrap;gap:12px}
                 <span>Contact</span>
             </a>
 
-        </nav>
+        <button type="button" class="nav-link shortcut-trigger" aria-haspopup="dialog" aria-controls="desktop-shortcuts-panel" aria-expanded="false"><span>Shortcuts ↗</span></button>
+</nav>
 
 
         <!-- =====================================================
@@ -5146,6 +5165,7 @@ window.addEventListener('pagehide',close);
 
 <script src="/mochi.js" defer></script>
 <script src="/architecture.js" defer></script>
+<dialog class="shortcut-panel" id="desktop-shortcuts-panel" aria-labelledby="shortcut-heading"><div class="shortcut-head"><h2 id="shortcut-heading">SHORTCUTS / SECRETS</h2><button type="button" class="shortcut-close">Close · Esc</button></div><p>Type a command anywhere outside a text field, or click a shortcut below. Escape exits most modes.</p><div class="shortcut-grid"><button type="button" class="shortcut-item" data-command="gravity"><strong>Gravity Mode</strong><kbd>gravity</kbd><small>Let the page fall apart.</small></button><button type="button" class="shortcut-item" data-command="matrix"><strong>Matrix Mode</strong><kbd>matrix</kbd><small>Enter the digital rain.</small></button><button type="button" class="shortcut-item" data-command="Alt + X"><strong>X-Ray Mode</strong><kbd>Alt + X</kbd><small>Inspect the live layout.</small></button><button type="button" class="shortcut-item" data-command="source"><strong>Source Code Mode</strong><kbd>source</kbd><small>Explore the website source.</small></button><button type="button" class="shortcut-item" data-command="hire"><strong>Recruiter Mode</strong><kbd>hire</kbd><small>Open the professional profile.</small></button><button type="button" class="shortcut-item" data-command="midnight"><strong>Midnight Mode</strong><kbd>midnight</kbd><small>Explore the moonlit world; use arrow keys to move.</small></button><button type="button" class="shortcut-item" data-command="ascii"><strong>ASCII Mode</strong><kbd>ascii</kbd><small>Transform the hero into character art.</small></button><button type="button" class="shortcut-item" data-command="Hold hero orb"><strong>Black Hole Mode</strong><kbd>Hold hero orb</kbd><small>Jump to the orb, then hold it.</small></button><button type="button" class="shortcut-item" data-command="piyush"><strong>The Surprise</strong><kbd>piyush</kbd><small>Reveal the hidden surprise.</small></button><button type="button" class="shortcut-item" data-command="hide"><strong>Hide / Show Mochi</strong><kbd>hide</kbd><small>Toggle the companion.</small></button><button type="button" class="shortcut-item" data-command="Missing page"><strong>404 Adventure</strong><kbd>Missing page</kbd><small>Play the hidden runner.</small></button></div></dialog><script>(()=>{const trigger=document.querySelector('.shortcut-trigger'),panel=document.getElementById('desktop-shortcuts-panel'),desktop=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)');if(!trigger||!panel)return;trigger.addEventListener('click',()=>{if(desktop.matches&&!panel.open){panel.showModal();trigger.setAttribute('aria-expanded','true')}});panel.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');if(desktop.matches)trigger.focus()});panel.querySelector('.shortcut-close').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();return}const item=e.target.closest('[data-command]');if(!item)return;const cmd=item.dataset.command;panel.close();if(cmd==='Missing page'){location.href='/lost-in-the-code';return}if(cmd==='Hold hero orb'){document.querySelector('.hero-visual')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}if(cmd==='Alt + X'){document.dispatchEvent(new KeyboardEvent('keydown',{key:'x',code:'KeyX',altKey:true,bubbles:true}));return}for(const key of cmd)document.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));});desktop.addEventListener('change',()=>{if(!desktop.matches&&panel.open)panel.close()});panel.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});})();</script>
 </body>
 
 </html>
