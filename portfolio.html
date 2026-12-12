@@ -2599,6 +2599,7 @@ footer{flex-wrap:wrap;gap:12px}
 @media(prefers-reduced-motion:reduce){.github-grid .github-cell{transition:none}.github-grid .github-cell:is(:hover,:focus-visible){transform:none}}
 </style>
 <style>html.lenis,html.lenis body{height:auto}html.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:clip}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}</style>
+<style id="project-motion-stability">.project.reveal{transform:none;opacity:1}.project.reveal.visible{transform:none}.project{transition:background .45s var(--ease),color .45s var(--ease),transform .22s ease-out}.project .project-top,.project .project-name,.project .project-desc,.project .tags,.project .project-footer{backface-visibility:hidden}@media(prefers-reduced-motion:reduce){.project{transition:none}}</style>
 </head>
 
 
@@ -3976,7 +3977,7 @@ footer{flex-wrap:wrap;gap:12px}
                     event => {
 
                         if (
-                            window.innerWidth <= 800
+                            window.innerWidth <= 800 || matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("no-scroll")
                         ) return;
 
 
@@ -5127,13 +5128,13 @@ desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);
 <script>
 /* GSAP motion system — progressive desktop enhancement. */
 (()=>{const media=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let context,flight,proxy,loading=false;const enabled=()=>media.matches&&!reduced.matches;
-function cancel(){if(flight){flight.kill();flight=null;}if(proxy){proxy.remove();proxy=null;}}
+function cancel(){if(flight){flight.kill();flight=null;}if(proxy){window.gsap?.killTweensOf(proxy);proxy.remove();proxy=null;}const content=document.querySelector('#caseStudy .case-content');if(content&&window.gsap){gsap.killTweensOf(content);gsap.set(content,{clearProps:'opacity,transform'});}}
 window.portfolioCaseCancel=cancel;
 function morph(from,to,onDone){cancel();if(!enabled()||!window.Flip||!window.gsap)return false;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width||!b.width)return false;const p=proxy=document.createElement('div'),cs=getComputedStyle(from);p.setAttribute('aria-hidden','true');p.style.cssText='position:fixed;pointer-events:none;z-index:2147483646;box-sizing:border-box;overflow:hidden;';Object.assign(p.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',background:cs.backgroundColor,border:'1px solid '+cs.borderColor,borderRadius:cs.borderRadius});document.body.append(p);try{const state=Flip.getState(p);Object.assign(p.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',background:getComputedStyle(to).backgroundColor,borderRadius:getComputedStyle(to).borderRadius});flight=Flip.from(state,{duration:.58,ease:'power3.inOut',scale:true,onComplete:()=>{p.remove();proxy=null;flight=null;onDone?.();}});gsap.to(p,{opacity:0,duration:.22,delay:.36,overwrite:false});return true;}catch(e){cancel();return false;}}
-window.portfolioCaseOpen=(project,panel)=>{cancel();if(!enabled()||!window.Flip||!window.gsap){panel.classList.add('open');return;}const previous=panel.style.transition;panel.style.transition='none';panel.classList.add('open');panel.scrollTop=0;const ok=morph(project,panel);if(ok){gsap.fromTo(panel.querySelector('.case-content'),{opacity:0,y:22},{opacity:1,y:0,duration:.55,delay:.18,ease:'power2.out',clearProps:'opacity,transform',overwrite:'auto'});}requestAnimationFrame(()=>{panel.style.transition=previous;});};
+window.portfolioCaseOpen=(project,panel)=>{cancel();if(!enabled()||!window.Flip||!window.gsap){panel.classList.add('open');return;}project.style.removeProperty('transform');const previous=panel.style.transition;panel.style.transition='none';panel.classList.add('open');panel.scrollTop=0;const ok=morph(project,panel);if(ok){gsap.fromTo(panel.querySelector('.case-content'),{opacity:0,y:22},{opacity:1,y:0,duration:.55,delay:.18,ease:'power2.out',clearProps:'opacity,transform',overwrite:'auto'});}requestAnimationFrame(()=>{panel.style.transition=previous;});};
 async function setup(){if(!enabled()){context?.revert();context=null;cancel();return;}if(context||loading)return;loading=true;try{const gsap=await portfolioFX('gsap');const results=await Promise.allSettled([portfolioFX('ScrollTrigger'),portfolioFX('Flip')]);if(results[1].status==='fulfilled')gsap.registerPlugin(results[1].value);if(!enabled()||results[0].status!=='fulfilled')return;gsap.registerPlugin(results[0].value);context=gsap.context(()=>{const reveal=(trigger,targets,opts={})=>{const nodes=Array.from(targets).filter(Boolean);if(!nodes.length)return;gsap.fromTo(nodes,{y:opts.y??18,opacity:opts.opacity??.55},{y:0,opacity:1,duration:opts.duration??.7,stagger:opts.stagger??.075,ease:'power3.out',immediateRender:false,clearProps:'transform,opacity',scrollTrigger:{trigger,start:'top 88%',once:true}});};
 document.querySelectorAll('.section-head').forEach(el=>reveal(el,el.querySelectorAll('.section-number,.section-title'),{y:16}));
-document.querySelectorAll('.project').forEach(el=>reveal(el,el.querySelectorAll('.project-top,.project-name,.project-desc,.project-footer'),{y:24,stagger:.095,duration:.8}));
+document.querySelectorAll('.project').forEach(el=>{const nodes=Array.from(el.querySelectorAll('.project-top,.project-name,.project-desc,.tags,.project-footer'));ScrollTrigger.create({trigger:el,start:'top 85%',once:true,onEnter:()=>{if(!enabled())return;el.classList.add('visible');gsap.fromTo(nodes,{y:10,opacity:.82},{y:0,opacity:1,duration:.48,stagger:.055,ease:'power2.out',overwrite:'auto',clearProps:'transform,opacity'});}});});
 document.querySelectorAll('.skill').forEach(el=>reveal(el,el.querySelectorAll('.skill-number,.skill-name'),{y:12,stagger:.045,duration:.5}));
 document.querySelectorAll('.about-main,.experience-row,.github-section,.terminal,.contact').forEach(el=>reveal(el,el.querySelectorAll('.about-text .muted,.experience-company,.experience-role,.experience-date,.github-top,.github-activity-source,.github-real-stats > span,.terminal-line,.contact-title,.contact-email'),{y:12,stagger:.055,duration:.65}));
 const hero=document.querySelector('.hero');if(hero)reveal(hero,hero.querySelectorAll('.hero-title,.hero-description,.hero-location'),{y:20,stagger:.1});
