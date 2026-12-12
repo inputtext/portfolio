@@ -2572,6 +2572,32 @@ footer{flex-wrap:wrap;gap:12px}
 .shortcut-close{background:none;border:1px solid currentColor;color:inherit;font:inherit;padding:8px;cursor:pointer}
 }
 </style>
+<style id="github-live-activity-styles">
+/* Overrides the original simulated 30-column map without changing other sections. */
+.github-activity-source{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 20px;font-size:11px;letter-spacing:.025em;margin:0 0 22px;line-height:1.6}
+.github-activity-source a{text-decoration:underline;text-underline-offset:3px}
+.github-activity-source span{opacity:.7}
+.github-heatmap-viewport{width:100%;overflow-x:auto;overflow-y:visible;padding:19px 0 12px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.github-heatmap-viewport:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.github-months,.github-grid{width:100%;min-width:680px;display:grid;grid-template-columns:repeat(var(--github-weeks,53),minmax(0,1fr));column-gap:4px}
+.github-months{margin-bottom:9px;height:16px;align-items:center;font-size:10px;line-height:1;opacity:.7}
+.github-months span{white-space:nowrap;overflow:visible}
+.github-grid{grid-template-rows:repeat(7,minmax(0,1fr));grid-auto-flow:column;row-gap:4px;overflow:visible}
+.github-grid .github-cell{aspect-ratio:1;border-radius:2px;min-height:0;background:var(--surface-2);position:relative;cursor:default;transition:transform .16s ease}
+.github-grid .github-cell.github-level-0{background:var(--surface-2)}
+.github-grid .github-cell.github-level-1{background:#cbc6f2}
+.github-grid .github-cell.github-level-2{background:#aaa0e8}
+.github-grid .github-cell.github-level-3{background:#8177cb}
+.github-grid .github-cell.github-level-4{background:#665bb5}
+.github-grid .github-cell.github-cell-outside{visibility:hidden}
+.github-grid .github-cell:is(:hover,:focus-visible){z-index:2;transform:scale(1.18);outline:1px solid var(--text);outline-offset:1px}
+.github-grid .github-cell[title]:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;background:#222029;color:white;padding:7px 9px;border-radius:5px;white-space:normal;overflow-wrap:break-word;font:11px/1.45 "JetBrains Mono",monospace;box-shadow:0 6px 20px #0003;pointer-events:none}
+.github-real-stats{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px 28px;line-height:1.6}
+.github-real-stats strong{font-size:1.14em;font-weight:800}
+.github-real-stats .github-date-range{opacity:.65;text-transform:none}
+@media(max-width:800px){.github-months,.github-grid{width:760px;min-width:760px}.github-activity-source{align-items:flex-start;flex-direction:column}.github-heatmap-viewport{padding-top:20px}.github-real-stats{gap:12px 20px}}
+@media(prefers-reduced-motion:reduce){.github-grid .github-cell{transition:none}.github-grid .github-cell:is(:hover,:focus-visible){transform:none}}
+</style>
 </head>
 
 
@@ -3341,26 +3367,21 @@ footer{flex-wrap:wrap;gap:12px}
                 </div>
 
 
-                <div
-                    class="github-grid"
-                    id="githubGrid"
-                ></div>
+                <div class="github-activity-source">
+                    <a href="https://github.com/inputtext" target="_blank" rel="noopener noreferrer">Real activity from GitHub · @inputtext ↗</a>
+                    <span id="githubActivityStatus" role="status" aria-live="polite">Loading GitHub contributions…</span>
+                </div>
 
+                <div class="github-heatmap-viewport" tabindex="0" aria-label="GitHub activity calendar; scroll horizontally to see all days on smaller screens">
+                    <div id="githubMonths" class="github-months" aria-hidden="true"></div>
+                    <div class="github-grid" id="githubGrid" role="group" aria-label="Actual GitHub contribution calendar"></div>
+                </div>
 
-                <div class="github-stats">
-
-                    <span>
-                        2026
-                    </span>
-
-                    <span>
-                        Building consistently
-                    </span>
-
-                    <span>
-                        Code / Learn / Ship
-                    </span>
-
+                <div class="github-stats github-real-stats">
+                    <span><strong id="githubTotal">—</strong> contributions · last 365 days</span>
+                    <span>Current streak <strong id="githubCurrentStreak">—</strong></span>
+                    <span>Longest streak <strong id="githubLongestStreak">—</strong></span>
+                    <span id="githubDateRange" class="github-date-range"></span>
                 </div>
 
             </div>
@@ -4283,75 +4304,8 @@ footer{flex-wrap:wrap;gap:12px}
         );
 
 
-        /* =========================================================
-           GITHUB CONTRIBUTION MAP
-        ========================================================= */
-
-        const githubGrid =
-            document.querySelector(
-                "#githubGrid"
-            );
-
-
-        const totalCells =
-            30 * 7;
-
-
-        for (
-            let i = 0;
-            i < totalCells;
-            i++
-        ) {
-
-            const cell =
-                document.createElement(
-                    "div"
-                );
-
-
-            cell.className =
-                "github-cell";
-
-
-            const random =
-                Math.random();
-
-
-            if (
-                random > .86
-            ) {
-
-                cell.classList.add(
-                    "active-3"
-                );
-
-            }
-            else if (
-                random > .70
-            ) {
-
-                cell.classList.add(
-                    "active-2"
-                );
-
-            }
-            else if (
-                random > .52
-            ) {
-
-                cell.classList.add(
-                    "active-1"
-                );
-
-            }
-
-
-            githubGrid.appendChild(
-                cell
-            );
-
-        }
-
+        /* Contribution calendar now uses github-activity.js.
+           No simulated cells or counts are generated. */
 
         /* =========================================================
            NAVIGATION
@@ -5163,6 +5117,7 @@ window.addEventListener('pagehide',close);
 })();
 </script>
 
+<script src="/github-activity.js" defer></script>
 <script src="/mochi.js" defer></script>
 <script src="/architecture.js" defer></script>
 <dialog class="shortcut-panel" id="desktop-shortcuts-panel" aria-labelledby="shortcut-heading"><div class="shortcut-head"><h2 id="shortcut-heading">SHORTCUTS / SECRETS</h2><button type="button" class="shortcut-close">Close · Esc</button></div><p>Type a command anywhere outside a text field, or click a shortcut below. Escape exits most modes.</p><div class="shortcut-grid"><button type="button" class="shortcut-item" data-command="gravity"><strong>Gravity Mode</strong><kbd>gravity</kbd><small>Let the page fall apart.</small></button><button type="button" class="shortcut-item" data-command="matrix"><strong>Matrix Mode</strong><kbd>matrix</kbd><small>Enter the digital rain.</small></button><button type="button" class="shortcut-item" data-command="Alt + X"><strong>X-Ray Mode</strong><kbd>Alt + X</kbd><small>Inspect the live layout.</small></button><button type="button" class="shortcut-item" data-command="source"><strong>Source Code Mode</strong><kbd>source</kbd><small>Explore the website source.</small></button><button type="button" class="shortcut-item" data-command="hire"><strong>Recruiter Mode</strong><kbd>hire</kbd><small>Open the professional profile.</small></button><button type="button" class="shortcut-item" data-command="midnight"><strong>Midnight Mode</strong><kbd>midnight</kbd><small>Explore the moonlit world; use arrow keys to move.</small></button><button type="button" class="shortcut-item" data-command="ascii"><strong>ASCII Mode</strong><kbd>ascii</kbd><small>Transform the hero into character art.</small></button><button type="button" class="shortcut-item" data-command="Hold hero orb"><strong>Black Hole Mode</strong><kbd>Hold hero orb</kbd><small>Jump to the orb, then hold it.</small></button><button type="button" class="shortcut-item" data-command="piyush"><strong>The Surprise</strong><kbd>piyush</kbd><small>Reveal the hidden surprise.</small></button><button type="button" class="shortcut-item" data-command="hide"><strong>Hide / Show Mochi</strong><kbd>hide</kbd><small>Toggle the companion.</small></button><button type="button" class="shortcut-item" data-command="Missing page"><strong>404 Adventure</strong><kbd>Missing page</kbd><small>Play the hidden runner.</small></button></div></dialog><script>(()=>{const trigger=document.querySelector('.shortcut-trigger'),panel=document.getElementById('desktop-shortcuts-panel'),desktop=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)');if(!trigger||!panel)return;trigger.addEventListener('click',()=>{if(desktop.matches&&!panel.open){panel.showModal();trigger.setAttribute('aria-expanded','true')}});panel.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');if(desktop.matches)trigger.focus()});panel.querySelector('.shortcut-close').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();return}const item=e.target.closest('[data-command]');if(!item)return;const cmd=item.dataset.command;panel.close();if(cmd==='Missing page'){location.href='/lost-in-the-code';return}if(cmd==='Hold hero orb'){document.querySelector('.hero-visual')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}if(cmd==='Alt + X'){document.dispatchEvent(new KeyboardEvent('keydown',{key:'x',code:'KeyX',altKey:true,bubbles:true}));return}for(const key of cmd)document.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));});desktop.addEventListener('change',()=>{if(!desktop.matches&&panel.open)panel.close()});panel.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});})();</script>
