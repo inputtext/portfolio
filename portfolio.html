@@ -2598,6 +2598,7 @@ footer{flex-wrap:wrap;gap:12px}
 @media(max-width:800px){.github-months,.github-grid{width:760px;min-width:760px}.github-activity-source{align-items:flex-start;flex-direction:column}.github-heatmap-viewport{padding-top:20px}.github-real-stats{gap:12px 20px}}
 @media(prefers-reduced-motion:reduce){.github-grid .github-cell{transition:none}.github-grid .github-cell:is(:hover,:focus-visible){transform:none}}
 </style>
+<style>html.lenis,html.lenis body{height:auto}html.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:clip}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}</style>
 </head>
 
 
@@ -4350,10 +4351,7 @@ footer{flex-wrap:wrap;gap:12px}
                         setTimeout(
                             () => {
 
-                                target.scrollIntoView({
-                                    behavior:
-                                        "smooth"
-                                });
+                                window.portfolioScrollTo ? window.portfolioScrollTo(target) : target.scrollIntoView({behavior:"smooth"});
 
                             },
                             300
@@ -4604,11 +4602,7 @@ footer{flex-wrap:wrap;gap:12px}
                         )
                     ) {
 
-                        window.scrollTo({
-                            top: 0,
-                            behavior:
-                                "smooth"
-                        });
+                        window.portfolioScrollTo ? window.portfolioScrollTo(0) : window.scrollTo({top:0,behavior:"smooth"});
 
                     }
 
@@ -5122,6 +5116,15 @@ window.addEventListener('pagehide',close);
 <script src="/architecture.js" defer></script>
 <dialog class="shortcut-panel" id="desktop-shortcuts-panel" aria-labelledby="shortcut-heading"><div class="shortcut-head"><h2 id="shortcut-heading">SHORTCUTS / SECRETS</h2><button type="button" class="shortcut-close">Close · Esc</button></div><p>Type a command anywhere outside a text field, or click a shortcut below. Escape exits most modes.</p><div class="shortcut-grid"><button type="button" class="shortcut-item" data-command="gravity"><strong>Gravity Mode</strong><kbd>gravity</kbd><small>Let the page fall apart.</small></button><button type="button" class="shortcut-item" data-command="matrix"><strong>Matrix Mode</strong><kbd>matrix</kbd><small>Enter the digital rain.</small></button><button type="button" class="shortcut-item" data-command="Alt + X"><strong>X-Ray Mode</strong><kbd>Alt + X</kbd><small>Inspect the live layout.</small></button><button type="button" class="shortcut-item" data-command="source"><strong>Source Code Mode</strong><kbd>source</kbd><small>Explore the website source.</small></button><button type="button" class="shortcut-item" data-command="hire"><strong>Recruiter Mode</strong><kbd>hire</kbd><small>Open the professional profile.</small></button><button type="button" class="shortcut-item" data-command="midnight"><strong>Midnight Mode</strong><kbd>midnight</kbd><small>Explore the moonlit world; use arrow keys to move.</small></button><button type="button" class="shortcut-item" data-command="ascii"><strong>ASCII Mode</strong><kbd>ascii</kbd><small>Transform the hero into character art.</small></button><button type="button" class="shortcut-item" data-command="Hold hero orb"><strong>Black Hole Mode</strong><kbd>Hold hero orb</kbd><small>Jump to the orb, then hold it.</small></button><button type="button" class="shortcut-item" data-command="piyush"><strong>The Surprise</strong><kbd>piyush</kbd><small>Reveal the hidden surprise.</small></button><button type="button" class="shortcut-item" data-command="hide"><strong>Hide / Show Mochi</strong><kbd>hide</kbd><small>Toggle the companion.</small></button><button type="button" class="shortcut-item" data-command="Missing page"><strong>404 Adventure</strong><kbd>Missing page</kbd><small>Play the hidden runner.</small></button></div></dialog><script>(()=>{const trigger=document.querySelector('.shortcut-trigger'),panel=document.getElementById('desktop-shortcuts-panel'),desktop=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)');if(!trigger||!panel)return;trigger.addEventListener('click',()=>{if(desktop.matches&&!panel.open){panel.showModal();trigger.setAttribute('aria-expanded','true')}});panel.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');if(desktop.matches)trigger.focus()});panel.querySelector('.shortcut-close').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();return}const item=e.target.closest('[data-command]');if(!item)return;const cmd=item.dataset.command;panel.close();if(cmd==='Missing page'){location.href='/lost-in-the-code';return}if(cmd==='Hold hero orb'){document.querySelector('.hero-visual')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}if(cmd==='Alt + X'){document.dispatchEvent(new KeyboardEvent('keydown',{key:'x',code:'KeyX',altKey:true,bubbles:true}));return}for(const key of cmd)document.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));});desktop.addEventListener('change',()=>{if(!desktop.matches&&panel.open)panel.close()});panel.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});})();</script>
 <script>(()=>{for(const tile of document.querySelectorAll('#skills .skill[data-doc]')){const open=()=>window.open(tile.dataset.doc,'_blank','noopener,noreferrer');tile.addEventListener('dblclick',e=>{e.preventDefault();open()});tile.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();open()}});}})();</script>
+<script>
+/* Desktop Lenis enhancement — native touch and reduced-motion fallback. */
+(()=>{const desktop=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let instance=null,loading=false;
+const blocked=()=>document.querySelector('dialog[open],.case-study.open,.case-study.active,.case-study.show,.easter.show,.pk-source,.pk-hire,.pk-night')||document.documentElement.style.overflow==='hidden'||document.body.style.overflow==='hidden';
+function sync(){if(!desktop.matches||reduced.matches){if(instance){instance.destroy();instance=null;}return;}if(instance||loading)return;if(!window.Lenis){loading=true;const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js';script.onload=()=>{loading=false;if(window.Lenis)sync()};script.onerror=()=>{loading=false;};document.head.append(script);return;}try{instance=new window.Lenis({autoRaf:true,lerp:.11,smoothWheel:true,syncTouch:false,wheelMultiplier:1,prevent:node=>Boolean(blocked()||node.closest?.('[data-lenis-prevent],#caseStudy,.github-heatmap-viewport,#mochi-companion,dialog')||(node instanceof HTMLElement&&/(auto|scroll)/.test(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+1))});}catch(e){console.warn('Lenis unavailable; using native scrolling',e);}}
+window.portfolioScrollTo=(target,options={})=>{if(instance&&!blocked()){instance.scrollTo(target,{offset:options.offset||0});}else if(typeof target==='number'){window.scrollTo({top:target,behavior:reduced.matches?'auto':'smooth'});}else{target.scrollIntoView({behavior:reduced.matches?'auto':'smooth'});}};
+desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);sync();
+})();
+</script>
 </body>
 
 </html>
