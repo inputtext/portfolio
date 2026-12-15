@@ -2603,7 +2603,7 @@ footer{flex-wrap:wrap;gap:12px}
 
 <style id="recruiter-engineering-polish">
 /* Recruiter clarity: retain existing heading fonts, colors, and animation system. */
-.hero-bottom{flex-wrap:wrap;gap:16px 24px}.hero-bottom .hero-description{flex:1 1 260px}.hero-bottom .hero-location{flex:0 1 175px}.hero-bottom .hero-quick-actions{flex:1 1 100%;order:3;margin:2px 0 0}\n.hero-quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 12px;align-items:center}
+.loader{transition-duration:.55s}.page{transition-duration:.55s,.65s}\n.hero-bottom{flex-wrap:wrap;gap:16px 24px}.hero-bottom .hero-description{flex:1 1 260px}.hero-bottom .hero-location{flex:0 1 175px}.hero-bottom .hero-quick-actions{flex:1 1 100%;order:3;margin:2px 0 0}\n.hero-quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 12px;align-items:center}
 .hero-quick-actions a,.hero-quick-actions button{font:600 12px/1.4 "JetBrains Mono",monospace;text-decoration:none;color:var(--text);background:var(--accent-light);border:1px solid var(--border);border-radius:999px;padding:12px 16px;cursor:pointer;transition:transform .2s ease,background .2s ease}
 .hero-quick-actions button{background:var(--surface)}
 .hero-quick-actions a:hover,.hero-quick-actions button:hover{transform:translateY(-2px)}
@@ -2792,7 +2792,7 @@ footer{flex-wrap:wrap;gap:12px}
                     </p>
 
 
-                    <div class="hero-quick-actions"><a href="#work">See engineering work ↗</a><button type="button" id="recruiter-open" aria-label="Open concise recruiter profile">Recruiter summary ↗</button></div>
+                    <div class="hero-quick-actions"><a href="#work">See engineering work ↗</a><button type="button" id="recruiter-open">Recruiter summary ↗</button></div>
                     <div class="hero-location">
 
                         Nagpur / India<br>
@@ -3581,7 +3581,7 @@ footer{flex-wrap:wrap;gap:12px}
 
     <div
         class="case-study"
-        id="caseStudy"
+        id="caseStudy" inert
         role="dialog" aria-modal="true" aria-labelledby="caseTitle" aria-hidden="true"
     >
 
@@ -3761,8 +3761,8 @@ footer{flex-wrap:wrap;gap:12px}
 
                 loading +=
                     Math.floor(
-                        Math.random() * 12
-                    ) + 3;
+                        Math.random() * 18
+                    ) + 16;
 
 
                 if (loading >= 100) {
@@ -3787,7 +3787,7 @@ footer{flex-wrap:wrap;gap:12px}
                             "loaded"
                         );
 
-                    }, 350);
+                    }, 120);
 
                 }
                 else {
@@ -3798,7 +3798,7 @@ footer{flex-wrap:wrap;gap:12px}
 
                 }
 
-            }, 90);
+            }, 35);
 
 
         /* =========================================================
@@ -4231,6 +4231,7 @@ footer{flex-wrap:wrap;gap:12px}
                         const evidenceBlock=document.createElement('section');evidenceBlock.className='portfolio-case-block';const evidenceHeading=document.createElement('h3');evidenceHeading.textContent='Engineering evidence';const evidenceList=document.createElement('ul');for(const fact of data.evidence){const li=document.createElement('li');li.textContent=fact;evidenceList.append(li);}evidenceBlock.append(evidenceHeading,evidenceList);narrative.append(evidenceBlock);extras.append(narrative);
                         const links=document.createElement('div');links.className='portfolio-case-links';for(const [label,url] of [['Live demo ↗',data.url],['Source code ↗',data.repo]]){if(!url)continue;const link=document.createElement('a');link.textContent=label;link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);}extras.append(links);
                         const note=document.createElement('p');note.className='portfolio-case-note';note.textContent='Performance, traffic and conversion metrics are not published; no unverified numbers are presented.';extras.append(note);
+                        caseStudy.inert=false;
                         caseStudy.classList.add("open");
                         caseStudy.setAttribute("aria-hidden","false");
                         window.__lastCaseTrigger = document.activeElement;
@@ -4260,6 +4261,7 @@ footer{flex-wrap:wrap;gap:12px}
                 "open"
             );
             caseStudy.setAttribute("aria-hidden","true");
+            caseStudy.inert=true;
             if(window.__lastCaseTrigger?.isConnected)window.__lastCaseTrigger.focus({preventScroll:true});
 
             document.body.classList.remove(
