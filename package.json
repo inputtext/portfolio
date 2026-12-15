@@ -1,0 +1,11 @@
+{
+  "name": "piyushkanojiyaportfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
+    "test": "npm run build:cloudflare && node scripts/verify-portfolio.mjs",
+    "deploy:cloudflare": "npm run build:cloudflare && cf deploy ./dist"
+  }
+}
