@@ -14,3 +14,28 @@ jobs:
           node-version: '22.18.0'
       - name: Build and verify static assets
         run: npm test
+  lighthouse:
+    runs-on: ubuntu-latest
+    needs: verify
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+      - name: Build production static assets
+        run: npm run build:cloudflare
+      - name: Lighthouse mobile and desktop (local built site)
+        run: |
+          python3 -m http.server 4173 --directory dist > /tmp/portfolio-http.log 2>&1 &
+          sleep 2
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=./lighthouse-mobile.json --quiet
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --preset=desktop --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=./lighthouse-desktop.json --quiet
+          node scripts/report-lighthouse.mjs
+      - name: Upload performance reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-mobile-desktop
+          path: lighthouse-*.json
+          if-no-files-found: warn
