@@ -54,6 +54,7 @@
       cell.className = 'github-cell';
       if (day) {
         cell.classList.add('github-level-' + day.level);
+        cell.setAttribute('role', 'img'); // aria-label is valid on an explicit image role
         const tip = number.format(day.count) + (day.count === 1 ? ' contribution on ' : ' contributions on ') + readable.format(parseDay(key));
         cell.title = tip;
         cell.setAttribute('aria-label', tip);
