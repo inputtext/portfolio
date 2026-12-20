@@ -41,7 +41,7 @@ const server = createServer(async (request, response) => {
 
   if (pathname === '/') pathname = '/portfolio.html';
 
-  const filePath = resolve(root, '.' + pathname.replace(/^\/+/, ''));
+  const filePath = resolve(root, pathname.replace(/^\/+/, ''));
   if (filePath !== root && !filePath.startsWith(root + sep)) {
     response.writeHead(403);
     response.end('Forbidden');
