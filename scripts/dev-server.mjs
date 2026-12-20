@@ -41,7 +41,7 @@ const server = createServer(async (request, response) => {
 
   if (pathname === '/') pathname = '/portfolio.html';
 
-  const filePath = resolve(root, `.\u0024{pathname.replace(/^\\/+/, '')}`);
+  const filePath = resolve(root, '.' + pathname.replace(/^\/+/, ''));
   if (filePath !== root && !filePath.startsWith(root + sep)) {
     response.writeHead(403);
     response.end('Forbidden');
@@ -66,7 +66,7 @@ const server = createServer(async (request, response) => {
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
-    console.error(`Port ${port} is already in use. Set PORT to use another port.`);
+    console.error('Port ' + port + ' is already in use. Set PORT to use another port.');
     process.exitCode = 1;
     return;
   }
@@ -75,6 +75,6 @@ server.on('error', (error) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Portfolio dev server: http://localhost:${port}`);
+  console.log('Portfolio dev server: http://localhost:' + port);
   console.log('Serving portfolio.html and local assets. Press Ctrl+C to stop.');
 });
