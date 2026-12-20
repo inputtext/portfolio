@@ -2627,6 +2627,253 @@ footer{flex-wrap:wrap;gap:12px}
 @media(max-width:420px){.hero-quick-actions a,.hero-quick-actions button{flex:1 1 100%;text-align:center;min-height:44px}.portfolio-project-links{gap:8px}.portfolio-project-links a{font-size:10px;padding:10px 9px}}
 @media(prefers-reduced-motion:reduce){.portfolio-project-links a,.hero-quick-actions a,.hero-quick-actions button{transition:none!important}}
 </style>
+<style id="mobile-activity-refinement">
+/* More legible experience and GitHub sections on narrow screens. */
+#github .github-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 14px 22px;
+  align-items: stretch;
+  margin-top: 24px;
+}
+#github .github-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+}
+#github .github-stat-label {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+#github .github-stat-card strong {
+  display: block;
+  font-size: clamp(1.15rem, 2.5vw, 1.8rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#github .github-date-range {
+  align-self: end;
+  min-width: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  opacity: .65;
+}
+#github .github-scroll-hint {
+  display: none;
+}
+@media (max-width: 800px) {
+  #experience .section-head,
+  #github .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 16px 18px 18px;
+  }
+  #experience .section-number,
+  #github .section-number {
+    padding: 0;
+    border: 0;
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: .07em;
+    color: var(--muted);
+  }
+  #experience .section-title,
+  #github .section-title {
+    padding: 0;
+    font-size: clamp(2rem, 9vw, 3.15rem);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+  }
+  #experience .experience-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px 12px;
+    padding: 20px 18px;
+  }
+  #experience .experience-company {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    font-size: clamp(1.25rem, 6vw, 1.7rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  #experience .experience-date {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 9px;
+    background: var(--surface);
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #experience .experience-role {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  #github .github-section {
+    padding: 22px 16px 20px;
+  }
+  #github .github-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 17px;
+  }
+  #github .github-title {
+    font-size: clamp(2.15rem, 10vw, 3.1rem);
+    line-height: 1.04;
+    letter-spacing: -.045em;
+  }
+  #github .github-top > span {
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    opacity: .7;
+  }
+  #github .github-activity-source {
+    gap: 4px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    line-height: 1.65;
+  }
+  #github .github-activity-source a {
+    overflow-wrap: anywhere;
+  }
+  #github .github-heatmap-viewport {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) var(--surface-2);
+    scroll-padding-inline: 12px;
+  }
+  #github .github-months,
+  #github .github-grid {
+    width: 700px;
+    min-width: 700px;
+    column-gap: 3px;
+  }
+  #github .github-months {
+    margin-bottom: 9px;
+    font-size: 10px;
+  }
+  #github .github-grid {
+    row-gap: 3px;
+  }
+  #github .github-scroll-hint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 2px 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  #github .github-scroll-hint strong {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+  #github .github-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 14px;
+  }
+  #github .github-stat-card {
+    min-height: 84px;
+    padding: 11px;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  #github .github-stat-label {
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+  #github .github-stat-card strong {
+    font-size: clamp(1.2rem, 5.8vw, 1.65rem);
+  }
+  #github .github-date-range {
+    grid-column: 1 / -1;
+    align-self: auto;
+    padding: 3px 2px 0;
+    font-size: 10px;
+  }
+}
+@media (max-width: 380px) {
+  #experience .experience-row {
+    padding-inline: 15px;
+  }
+  #experience .experience-company {
+    font-size: 1.18rem;
+  }
+  #github .github-section {
+    padding-inline: 13px;
+  }
+  #github .github-scroll-hint {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #github .github-stats {
+    gap: 8px;
+  }
+  #github .github-stat-card {
+    padding: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #github .github-grid .github-cell {
+    transition: none;
+  }
+}
+</style>
+
+<style id="hero-tagline-refinement">
+  .hero-tagline {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 10px 0 10px 14px;
+    border-left: 2px solid var(--accent);
+    color: var(--text);
+    font-family: var(--portfolio-font, "JetBrains Mono", monospace);
+    font-size: clamp(1.05rem, 2.1vw, 1.65rem);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 800px) {
+    .hero-tagline {
+      font-size: clamp(1.15rem, 4.3vw, 1.55rem);
+      padding-left: 12px;
+    }
+  }
+</style>
+
 </head>
 
 
@@ -2775,6 +3022,8 @@ footer{flex-wrap:wrap;gap:12px}
 
                 </h2>
 
+
+                <p class="hero-tagline">Making Real Stuff.</p>
 
                 <div class="hero-bottom">
 
@@ -3395,15 +3644,28 @@ footer{flex-wrap:wrap;gap:12px}
                     <span id="githubActivityStatus" role="status" aria-live="polite">Loading GitHub contributions…</span>
                 </div>
 
-                <div class="github-heatmap-viewport" tabindex="0" aria-label="GitHub activity calendar; scroll horizontally to see all days on smaller screens">
+                <div class="github-heatmap-viewport" tabindex="0" aria-label="GitHub activity calendar; swipe horizontally to explore all 365 days">
                     <div id="githubMonths" class="github-months" aria-hidden="true"></div>
                     <div class="github-grid" id="githubGrid" role="group" aria-label="Actual GitHub contribution calendar"></div>
                 </div>
+                <div class="github-scroll-hint" aria-hidden="true">
+                    <span>Swipe horizontally to explore the full year</span>
+                    <strong>← 365 DAYS →</strong>
+                </div>
 
-                <div class="github-stats github-real-stats">
-                    <span><strong id="githubTotal">—</strong> contributions · last 365 days</span>
-                    <span>Current streak <strong id="githubCurrentStreak">—</strong></span>
-                    <span>Longest streak <strong id="githubLongestStreak">—</strong></span>
+                <div class="github-stats github-real-stats" aria-label="GitHub contribution statistics">
+                    <div class="github-stat-card">
+                        <span class="github-stat-label">Contributions · last 365 days</span>
+                        <strong id="githubTotal">—</strong>
+                    </div>
+                    <div class="github-stat-card">
+                        <span class="github-stat-label">Current streak</span>
+                        <strong id="githubCurrentStreak">—</strong>
+                    </div>
+                    <div class="github-stat-card">
+                        <span class="github-stat-label">Longest streak</span>
+                        <strong id="githubLongestStreak">—</strong>
+                    </div>
                     <span id="githubDateRange" class="github-date-range"></span>
                 </div>
 
@@ -5212,6 +5474,119 @@ function toggle(){enabled=!enabled;button.setAttribute('aria-pressed',String(ena
 button.addEventListener('click',toggle);document.addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyM'&&!e.repeat){e.preventDefault();toggle();return;}if(!enabled||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,[contenteditable]')||e.key.length!==1)return;if(performance.now()-last>85){last=performance.now();sounds.click?.play();}});document.addEventListener('click',e=>{if(enabled&&e.target!==button&&e.target.closest?.('button,a,.project,.skill'))sounds.click?.play();});new MutationObserver(sync).observe(document.body,{childList:true});document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{stop();sounds.click?.stop();});button.title='Toggle optional sound effects (Alt+M)';
 })();
 </script>
+
+<!-- Mobile reliability and layout safeguards -->
+<style id="mobile-reliability-pass">
+  :root { scroll-padding-top: 64px; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { min-width: 320px; }
+  img, video, canvas, svg { max-width: 100%; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent, #aaa0e8);
+    outline-offset: 4px;
+  }
+  @media (max-width: 800px) {
+    body { overflow-x: clip; }
+    .nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      position: sticky;
+      top: 0;
+      isolation: isolate;
+    }
+    .nav-link {
+      min-width: 0;
+      min-height: 48px;
+      padding: 8px 5px;
+      font-size: clamp(9px, 2.5vw, 11px);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .hero { min-height: 0; grid-template-columns: minmax(0, 1fr); }
+    .hero-copy {
+      min-width: 0;
+      min-height: clamp(400px, 72svh, 570px);
+      padding: clamp(22px, 5vw, 36px);
+      gap: 42px;
+    }
+    .hero-title { max-width: 100%; overflow-wrap: anywhere; }
+    .hero-bottom { align-items: flex-start; gap: 18px; }
+    .hero-description { max-width: 58ch; font-size: clamp(14px, 3.7vw, 17px); }
+    .hero-location { text-align: left; }
+    .hero-visual { min-height: clamp(260px, 75vw, 430px); }
+    .orb { width: min(72vw, 390px); height: min(72vw, 390px); }
+    .hero-monogram { font-size: clamp(7rem, 31vw, 13rem); }
+    .section-head { grid-template-columns: 72px minmax(0, 1fr); }
+    .section-number, .section-title { min-width: 0; padding: 16px clamp(12px, 3vw, 22px); }
+    .projects, .skills { grid-template-columns: minmax(0, 1fr); }
+    .project { min-width: 0; min-height: 0; padding: clamp(20px, 5vw, 30px); gap: 34px; }
+    .project-name, .skill-name { overflow-wrap: anywhere; }
+    .project-footer, .hero-bottom { flex-wrap: wrap; }
+    .project-desc, .about-text, .case-description { overflow-wrap: anywhere; }
+    .contact-title { overflow-wrap: anywhere; }
+    footer { gap: 14px; }
+    .loader { padding: clamp(18px, 5vw, 30px); }
+    .loader-name { overflow-wrap: anywhere; }
+    .cursor, .cursor-label { display: none !important; }
+  }
+  @media (max-width: 600px) {
+    .brand { padding: 22px 16px 16px; }
+    .brand h1 {
+      font-size: clamp(2rem, 10.5vw, 4rem);
+      line-height: 1;
+      letter-spacing: -.055em;
+      overflow-wrap: anywhere;
+    }
+    .brand-meta { gap: 10px; flex-wrap: wrap; font-size: 9px; }
+    .nav-link { min-height: 46px; font-size: 9px; }
+    .hero-copy { min-height: 430px; }
+    .hero-title { font-size: clamp(2rem, 10vw, 3.6rem); line-height: 1.05; }
+    .hero-bottom { flex-direction: column; }
+    .hero-visual { min-height: 270px; }
+    .section-head { grid-template-columns: 56px minmax(0, 1fr); }
+    .section-number { padding: 14px 10px; font-size: 9px; }
+    .section-title { padding: 14px 12px; font-size: clamp(1.45rem, 7vw, 2.5rem); line-height: 1.05; }
+    .project { padding: 22px 16px; }
+    .project-name { font-size: clamp(1.5rem, 8.5vw, 3.2rem); }
+    .project-desc { font-size: 14px; line-height: 1.7; }
+    .tags { gap: 7px; }
+    .tag { font-size: 9px; }
+    .skill { min-width: 0; }
+    .contact-title { font-size: clamp(2rem, 14vw, 4.8rem); }
+    .contact-email { overflow-wrap: anywhere; }
+  }
+  @media (hover: none), (pointer: coarse) {
+    .nav-link:hover::before { transform: translateY(100%); }
+    .project:hover { background: inherit; color: inherit; }
+    .project:hover .project-bg { transform: none; }
+    .hero-visual .hero-explore:hover { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+<script id="mobile-interaction-guard">
+(() => {
+  const coarse = matchMedia('(hover: none), (pointer: coarse)');
+  const small = matchMedia('(max-width: 800px)');
+  const sync = () => {
+    document.documentElement.classList.toggle('is-touch-layout', coarse.matches || small.matches);
+  };
+  sync();
+  coarse.addEventListener?.('change', sync);
+  small.addEventListener?.('change', sync);
+  // Avoid hover-only cursor effects and accidental horizontal gestures on touch devices.
+  if (coarse.matches || small.matches) {
+    document.querySelectorAll('.cursor, .cursor-label').forEach(node => node.setAttribute('aria-hidden', 'true'));
+  }
+})();
+</script>
+
 </body>
 
 </html>
