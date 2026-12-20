@@ -2627,6 +2627,230 @@ footer{flex-wrap:wrap;gap:12px}
 @media(max-width:420px){.hero-quick-actions a,.hero-quick-actions button{flex:1 1 100%;text-align:center;min-height:44px}.portfolio-project-links{gap:8px}.portfolio-project-links a{font-size:10px;padding:10px 9px}}
 @media(prefers-reduced-motion:reduce){.portfolio-project-links a,.hero-quick-actions a,.hero-quick-actions button{transition:none!important}}
 </style>
+<style id="mobile-activity-refinement">
+/* More legible experience and GitHub sections on narrow screens. */
+#github .github-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 14px 22px;
+  align-items: stretch;
+  margin-top: 24px;
+}
+#github .github-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+}
+#github .github-stat-label {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+#github .github-stat-card strong {
+  display: block;
+  font-size: clamp(1.15rem, 2.5vw, 1.8rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#github .github-date-range {
+  align-self: end;
+  min-width: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  opacity: .65;
+}
+#github .github-scroll-hint {
+  display: none;
+}
+@media (max-width: 800px) {
+  #experience .section-head,
+  #github .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 16px 18px 18px;
+  }
+  #experience .section-number,
+  #github .section-number {
+    padding: 0;
+    border: 0;
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: .07em;
+    color: var(--muted);
+  }
+  #experience .section-title,
+  #github .section-title {
+    padding: 0;
+    font-size: clamp(2rem, 9vw, 3.15rem);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+  }
+  #experience .experience-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px 12px;
+    padding: 20px 18px;
+  }
+  #experience .experience-company {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    font-size: clamp(1.25rem, 6vw, 1.7rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  #experience .experience-date {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 9px;
+    background: var(--surface);
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #experience .experience-role {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  #github .github-section {
+    padding: 22px 16px 20px;
+  }
+  #github .github-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 17px;
+  }
+  #github .github-title {
+    font-size: clamp(2.15rem, 10vw, 3.1rem);
+    line-height: 1.04;
+    letter-spacing: -.045em;
+  }
+  #github .github-top > span {
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    opacity: .7;
+  }
+  #github .github-activity-source {
+    gap: 4px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    line-height: 1.65;
+  }
+  #github .github-activity-source a {
+    overflow-wrap: anywhere;
+  }
+  #github .github-heatmap-viewport {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) var(--surface-2);
+    scroll-padding-inline: 12px;
+  }
+  #github .github-months,
+  #github .github-grid {
+    width: 700px;
+    min-width: 700px;
+    column-gap: 3px;
+  }
+  #github .github-months {
+    margin-bottom: 9px;
+    font-size: 10px;
+  }
+  #github .github-grid {
+    row-gap: 3px;
+  }
+  #github .github-scroll-hint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 2px 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  #github .github-scroll-hint strong {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+  #github .github-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 14px;
+  }
+  #github .github-stat-card {
+    min-height: 84px;
+    padding: 11px;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  #github .github-stat-label {
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+  #github .github-stat-card strong {
+    font-size: clamp(1.2rem, 5.8vw, 1.65rem);
+  }
+  #github .github-date-range {
+    grid-column: 1 / -1;
+    align-self: auto;
+    padding: 3px 2px 0;
+    font-size: 10px;
+  }
+}
+@media (max-width: 380px) {
+  #experience .experience-row {
+    padding-inline: 15px;
+  }
+  #experience .experience-company {
+    font-size: 1.18rem;
+  }
+  #github .github-section {
+    padding-inline: 13px;
+  }
+  #github .github-scroll-hint {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #github .github-stats {
+    gap: 8px;
+  }
+  #github .github-stat-card {
+    padding: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #github .github-grid .github-cell {
+    transition: none;
+  }
+}
+</style>
+
 </head>
 
 
@@ -3395,15 +3619,28 @@ footer{flex-wrap:wrap;gap:12px}
                     <span id="githubActivityStatus" role="status" aria-live="polite">Loading GitHub contributions…</span>
                 </div>
 
-                <div class="github-heatmap-viewport" tabindex="0" aria-label="GitHub activity calendar; scroll horizontally to see all days on smaller screens">
+                <div class="github-heatmap-viewport" tabindex="0" aria-label="GitHub activity calendar; swipe horizontally to explore all 365 days">
                     <div id="githubMonths" class="github-months" aria-hidden="true"></div>
                     <div class="github-grid" id="githubGrid" role="group" aria-label="Actual GitHub contribution calendar"></div>
                 </div>
+                <div class="github-scroll-hint" aria-hidden="true">
+                    <span>Swipe horizontally to explore the full year</span>
+                    <strong>← 365 DAYS →</strong>
+                </div>
 
-                <div class="github-stats github-real-stats">
-                    <span><strong id="githubTotal">—</strong> contributions · last 365 days</span>
-                    <span>Current streak <strong id="githubCurrentStreak">—</strong></span>
-                    <span>Longest streak <strong id="githubLongestStreak">—</strong></span>
+                <div class="github-stats github-real-stats" aria-label="GitHub contribution statistics">
+                    <div class="github-stat-card">
+                        <span class="github-stat-label">Contributions · last 365 days</span>
+                        <strong id="githubTotal">—</strong>
+                    </div>
+                    <div class="github-stat-card">
+                        <span class="github-stat-label">Current streak</span>
+                        <strong id="githubCurrentStreak">—</strong>
+                    </div>
+                    <div class="github-stat-card">
+                        <span class="github-stat-label">Longest streak</span>
+                        <strong id="githubLongestStreak">—</strong>
+                    </div>
                     <span id="githubDateRange" class="github-date-range"></span>
                 </div>
 
