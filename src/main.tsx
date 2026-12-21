@@ -1,5 +1,5 @@
 import { pixelWipe } from "./theme";
-import retro from "./retro.webp";
+import Banner from "./Banner";
 import Matrix from "./Matrix";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -379,13 +379,7 @@ function App() {
       {theme !== "amoled" && <Matrix paused={paused} />}
       <main id="Home" data-paused={paused}>
         <header>
-          <img
-            className="banner"
-            src={retro}
-            width="2048"
-            height="682"
-            alt="Retro computing collage with a DOS terminal and books on algorithms, systems and compilers"
-          />
+          <Banner />
           <div className="profile">
             <div className="portrait" aria-hidden="true">
               <svg viewBox="0 0 20 14" shapeRendering="crispEdges">
