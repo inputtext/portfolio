@@ -327,7 +327,7 @@ function App() {
           );
         setTheme(next);
       },
-      !paused && (next === "amoled" || theme === "amoled"),
+      !paused,
     );
   }
   function open() {

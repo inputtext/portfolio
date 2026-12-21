@@ -88,6 +88,10 @@ export default function Matrix({ paused }: { paused: boolean }) {
     }
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
+      if (document.documentElement.classList.contains("theme-reveal")) {
+        last = now;
+        return;
+      }
       if (now - last < 40) return;
       t += Math.min(80, now - last) / 1000;
       last = now;
