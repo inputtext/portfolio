@@ -1,3 +1,5 @@
+import retro from "./retro.webp";
+import Matrix from "./Matrix";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig } from "motion/react";
@@ -21,7 +23,8 @@ import {
   CodeXml,
   GraduationCap,
   Command,
-  Cat,
+  Pause,
+  Play,
 } from "lucide-react";
 import {
   SiJavascript,
@@ -279,6 +282,13 @@ function Journey({ study = false }) {
   );
 }
 function App() {
+  const [paused, setPaused] = useState(
+    () =>
+      localStorage.motion === "off" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const Control = paused ? Play : Pause;
+  const label = paused ? "Play pixel animation" : "Pause pixel animation";
   const [dark, setDark] = useState(
     document.documentElement.dataset.theme === "dark",
   );
@@ -335,11 +345,27 @@ function App() {
   ].filter((n) => n.toLowerCase().includes(query.toLowerCase()));
   return (
     <MotionConfig reducedMotion="user">
-      <main id="Home">
+      <Matrix paused={paused} />
+      <main id="Home" data-paused={paused}>
         <header>
-          <div className="banner" />
+          <img
+            className="banner"
+            src={retro}
+            width="2048"
+            height="682"
+            alt="Retro computing collage with a DOS terminal and books on algorithms, systems and compilers"
+          />
           <div className="profile">
-            <div className="portrait" aria-hidden="true" />
+            <div className="portrait" aria-hidden="true">
+              <svg viewBox="0 0 20 14" shapeRendering="crispEdges">
+                <path
+                  fill="white"
+                  fillRule="evenodd"
+                  d="M2 3h5v1h1v4H7v1H4v2H2zm2 2v2h2V5zM9 3h2v3h1V5h1V4h1V3h2v2h-1v1h-1v2h1v1h1v2h-2v-1h-1V9h-1V8h-1v3H9z"
+                />
+                <path className="caret" d="M16 12h3v1h-3z" />
+              </svg>
+            </div>
             <div>
               <h1>Piyush Kanojiya</h1>
               <p className="role">Full Stack Developer</p>
@@ -352,6 +378,17 @@ function App() {
               </div>
             </div>
             <div className="controls">
+              <button
+                className="key playback"
+                aria-label={label}
+                title={label}
+                onClick={() => {
+                  localStorage.motion = paused ? "on" : "off";
+                  setPaused(!paused);
+                }}
+              >
+                <Control size={15} />
+              </button>
               <button
                 className="key"
                 onClick={open}
@@ -380,7 +417,7 @@ function App() {
           </p>
           <div className="flex gap-2 mt-3" id="Contact">
             {social.map(([name, url, Icon]) => (
-              <a key={name} className="social" href={url}>
+              <a key={name} className="social" aria-label={name} href={url}>
                 <Icon />
                 {name}
               </a>
@@ -418,14 +455,6 @@ function App() {
             <Theme size={17} />
           </button>
         </nav>
-        <button
-          className="cat"
-          title="Jump to section"
-          aria-label="Quick navigation"
-          onClick={open}
-        >
-          <Cat size={19} />
-        </button>
         <dialog
           ref={dialog}
           onClick={(e) => {

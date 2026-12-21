@@ -95,8 +95,12 @@ export default function Activity() {
             >
               <defs>
                 <linearGradient id="fill" x2="0" y2="1">
-                  <stop stopColor="#43c49b" stopOpacity=".26" />
-                  <stop offset="1" stopColor="#43c49b" stopOpacity=".02" />
+                  <stop stopColor="var(--purple)" stopOpacity=".26" />
+                  <stop
+                    offset="1"
+                    stopColor="var(--purple)"
+                    stopOpacity=".02"
+                  />
                 </linearGradient>
               </defs>
               <polygon
@@ -106,7 +110,7 @@ export default function Activity() {
               <polyline
                 points={line}
                 fill="none"
-                stroke="#43c49b"
+                stroke="var(--purple)"
                 vectorEffect="non-scaling-stroke"
                 strokeWidth="1.4"
               />
