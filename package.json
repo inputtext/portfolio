@@ -1,12 +1,29 @@
 {
   "name": "piyushkanojiyaportfolio",
   "version": "1.0.0",
-  "private": true,
-  "type": "module",
   "scripts": {
-    "dev": "node scripts/dev-server.mjs",
-    "build:cloudflare": "node scripts/build-cloudflare.mjs",
-    "test": "npm run build:cloudflare && node scripts/verify-portfolio.mjs",
-    "deploy:cloudflare": "npm run build:cloudflare && cf deploy ./dist"
-  }
+    "test": "npm run build",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:cloudflare": "npm run build",
+    "deploy:cloudflare": "npm run build && cf deploy ./dist"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@icons-pack/react-simple-icons": "^13.16.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.43.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "private": true
 }
