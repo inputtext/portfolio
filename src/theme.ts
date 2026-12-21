@@ -3,8 +3,8 @@ import "./theme-transition.css";
 
 let active: ViewTransition | undefined;
 
-/** Reveal the real next palette through a fixed, tiny pixel mask. */
-export function pixelWipe(apply: () => void, animate: boolean) {
+/** Keep the pixel reveal for AMOLED; gently crossfade Light and Dark. */
+export function pixelWipe(apply: () => void, animate: boolean, soft = false) {
   active?.skipTransition();
   const root = document.documentElement;
   const commit = () => flushSync(apply);
@@ -24,11 +24,12 @@ export function pixelWipe(apply: () => void, animate: boolean) {
   }
 
   root.classList.add("theme-reveal");
+  root.classList.toggle("theme-soft", soft);
   let transition: ViewTransition;
   try {
     transition = document.startViewTransition(commit);
   } catch {
-    root.classList.remove("theme-reveal");
+    root.classList.remove("theme-reveal", "theme-soft");
     commit();
     return;
   }
@@ -39,7 +40,7 @@ export function pixelWipe(apply: () => void, animate: boolean) {
   void transition.finished.catch(() => {}).finally(() => {
     if (active === transition) {
       active = undefined;
-      root.classList.remove("theme-reveal");
+      root.classList.remove("theme-reveal", "theme-soft");
     }
   });
 }
