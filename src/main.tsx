@@ -382,9 +382,9 @@ function App() {
           <img
             className="banner"
             src={retro}
-            width="2048"
-            height="682"
-            alt="Retro computing collage with a DOS terminal and books on algorithms, systems and compilers"
+            width="2172"
+            height="724"
+            alt="Terry A. Davis portraits framing a retro computer, programming books and pixel mountains"
           />
           <div className="profile">
             <div className="portrait" aria-hidden="true">

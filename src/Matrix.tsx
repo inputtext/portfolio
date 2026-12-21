@@ -18,6 +18,21 @@ export default function Matrix({ paused }: { paused: boolean }) {
       noise: Float32Array;
     const cursor = { x: 0, y: 0, energy: 0 },
       waves: { x: number; y: number; start: number }[] = [];
+    // Crossfade neighboring cells as a continuous field drifts through the grid.
+    // Keep the grid itself fixed so the square edges stay crisp.
+    function sample(x: number, y: number) {
+      const ix = Math.floor(x),
+        iy = Math.floor(y);
+      const u = x - ix,
+        v = y - iy;
+      const x0 = (ix + w) % w,
+        x1 = (x0 + 1) % w;
+      const y0 = (iy + h) % h,
+        y1 = (y0 + 1) % h;
+      const a = noise[y0 * w + x0] * (1 - u) + noise[y0 * w + x1] * u;
+      const b = noise[y1 * w + x0] * (1 - u) + noise[y1 * w + x1] * u;
+      return a * (1 - v) + b * v;
+    }
     function draw(now: number) {
       const data = field.data;
       const scroll = offset * 0.12;
@@ -31,10 +46,13 @@ export default function Matrix({ paused }: { paused: boolean }) {
       for (let y = 0; y < h; y++) {
         const py = y * pitch;
         const drift = Math.sin(y * 0.052 + scroll * 0.04 - t * 0.38);
+        const sway = 1.65 * Math.sin(y * 0.033 + t * 0.45) + 0.7 * drift;
+        const rise = (t * 1.18 + scroll * 0.018) % h;
         for (let x = 0; x < w; x++) {
           const i = y * w + x,
             px = x * pitch,
-            n = noise[i];
+            moving = sample(x + sway, y + rise + cols[x] * 4);
+          const n = noise[i] * 0.32 + moving * 0.68;
           const edge = Math.max(
             0,
             1 -
@@ -43,7 +61,7 @@ export default function Matrix({ paused }: { paused: boolean }) {
           );
           const dist = y / h - 0.5 + cols[x] + 0.15 * drift;
           const strength = 1 / (1 + dist * dist * 19);
-          let alpha = (0.025 + edge * 0.54) * (0.18 + 0.82 * strength) * n * n;
+          let alpha = (0.026 + edge * 0.61) * (0.18 + 0.82 * strength) * n * n;
           if (cursor.energy > 0.01) {
             const d2 = (px - cursor.x) ** 2 + (py - cursor.y) ** 2;
             if (d2 < 22500) {
@@ -83,7 +101,8 @@ export default function Matrix({ paused }: { paused: boolean }) {
       canvas.style.height = h * pitch + "px";
       canvas.style.setProperty("--pitch", pitch + "px");
       field = ctx!.createImageData(w, h);
-      noise = Float32Array.from({ length: w * h }, () => Math.random());
+      if (noise?.length !== w * h)
+        noise = Float32Array.from({ length: w * h }, () => Math.random());
       draw(performance.now());
     }
     function tick(now: number) {

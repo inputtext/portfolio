@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type PointerEvent } from "react";
 import { Github, ArrowUpRight } from "lucide-react";
 type Day = { date: string; count: number };
 const pretty = (s: string) =>
@@ -43,6 +43,50 @@ export default function Activity() {
   const x = (i: number) => (i * 900) / Math.max(1, rows.length - 1),
     y = (n: number) => 180 - (n * 165) / peak;
   const line = rows.map((d, i) => x(i) + "," + y(d.count)).join(" ");
+  const touch = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    day: number;
+    dragging: boolean;
+  } | null>(null);
+  const lastTick = useRef(-Infinity);
+  function point(e: PointerEvent<HTMLDivElement>, release = false) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const fraction = Math.min(
+      1,
+      Math.max(0, (e.clientX - box.left) / box.width),
+    );
+    const day = Math.round(fraction * (rows.length - 1));
+    if (e.pointerType !== "touch") {
+      inspect(day);
+      return;
+    }
+    const finger = touch.current;
+    if (!finger || finger.id !== e.pointerId) return;
+    const dx = Math.abs(e.clientX - finger.x),
+      dy = Math.abs(e.clientY - finger.y);
+    if (!finger.dragging) {
+      if (dy > 5 && dy > dx) {
+        touch.current = null;
+        return;
+      }
+      if (!release && dx < 5) return;
+      finger.dragging = true;
+    }
+    if (day === finger.day) return;
+    finger.day = day;
+    inspect(day);
+    const now = performance.now();
+    if (
+      now - lastTick.current >= 75 &&
+      typeof navigator.vibrate === "function" &&
+      matchMedia("(pointer: coarse) and (hover: none)").matches
+    ) {
+      lastTick.current = now;
+      navigator.vibrate(8);
+    }
+  }
   const focus = rows[index] || rows.at(-1);
   return (
     <section id="GitHub">
@@ -75,15 +119,37 @@ export default function Activity() {
           </div>
           <div
             className="chart"
-            onPointerMove={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              inspect(
-                Math.round(
-                  ((e.clientX - rect.left) / rect.width) * (rows.length - 1),
-                ),
-              );
+            onPointerDown={(e) => {
+              if (!e.isPrimary) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              if (e.pointerType === "touch") {
+                touch.current = {
+                  id: e.pointerId,
+                  x: e.clientX,
+                  y: e.clientY,
+                  day: -1,
+                  dragging: false,
+                };
+              } else {
+                e.currentTarget
+                  .querySelector("input")
+                  ?.focus({ preventScroll: true });
+                point(e);
+              }
             }}
-            onPointerLeave={() => inspect(-1)}
+            onPointerMove={(e) => point(e)}
+            onPointerUp={(e) => {
+              if (e.isPrimary) {
+                point(e, true);
+                touch.current = null;
+              }
+            }}
+            onPointerCancel={(e) => {
+              if (e.isPrimary) touch.current = null;
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "touch") inspect(-1);
+            }}
           >
             <svg
               viewBox="0 0 900 185"
