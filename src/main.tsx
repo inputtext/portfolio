@@ -1,9 +1,13 @@
+import { pixelWipe } from "./theme";
 import retro from "./retro.webp";
 import Matrix from "./Matrix";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig } from "motion/react";
 import {
+  Eclipse,
+  Check,
+  X,
   Sun,
   Moon,
   Home,
@@ -289,16 +293,42 @@ function App() {
   );
   const Control = paused ? Play : Pause;
   const label = paused ? "Play pixel animation" : "Pause pixel animation";
-  const [dark, setDark] = useState(
-    document.documentElement.dataset.theme === "dark",
+  const [theme, setTheme] = useState(
+    document.documentElement.dataset.theme || "light",
   );
+  const picker = useRef<HTMLDialogElement>(null);
+  const choices = [
+    ["light", "Light", Sun],
+    ["dark", "Dark", Moon],
+    ["amoled", "AMOLED", Eclipse],
+  ] as const;
   const [active, setActive] = useState("Home"),
     [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   function toggle() {
-    localStorage.theme = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = localStorage.theme;
-    setDark(!dark);
+    picker.current?.showModal();
+  }
+  function choose(next: string) {
+    picker.current?.close();
+    if (next === theme) return;
+    pixelWipe(
+      () => {
+        localStorage.theme = next;
+        document.documentElement.dataset.theme = next;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute(
+            "content",
+            next === "amoled"
+              ? "#000000"
+              : next === "dark"
+                ? "#121116"
+                : "#ffffff",
+          );
+        setTheme(next);
+      },
+      !paused && (next === "amoled" || theme === "amoled"),
+    );
   }
   function open() {
     setQuery("");
@@ -308,6 +338,7 @@ function App() {
     function keys(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        picker.current?.close();
         dialog.current?.open ? dialog.current.close() : open();
       }
     }
@@ -333,7 +364,7 @@ function App() {
       window.removeEventListener("keydown", keys);
     };
   }, []);
-  const Theme = dark ? Moon : Sun;
+  const Theme = choices.find(([key]) => key === theme)?.[2] ?? Sun;
   const matches = [
     "Home",
     "Skills",
@@ -345,7 +376,7 @@ function App() {
   ].filter((n) => n.toLowerCase().includes(query.toLowerCase()));
   return (
     <MotionConfig reducedMotion="user">
-      <Matrix paused={paused} />
+      {theme !== "amoled" && <Matrix paused={paused} />}
       <main id="Home" data-paused={paused}>
         <header>
           <img
@@ -399,7 +430,9 @@ function App() {
               <button
                 className="key"
                 onClick={toggle}
-                aria-label="Toggle theme"
+                aria-label="Choose theme"
+                title="Choose theme"
+                aria-haspopup="dialog"
               >
                 <Theme size={16} />
               </button>
@@ -451,10 +484,45 @@ function App() {
               <Icon size={17} />
             </a>
           ))}
-          <button aria-label="Switch theme" onClick={toggle}>
+          <button
+            aria-label="Choose theme"
+            aria-haspopup="dialog"
+            onClick={toggle}
+          >
             <Theme size={17} />
           </button>
         </nav>
+        <dialog
+          className="themes"
+          ref={picker}
+          aria-label="Appearance"
+          onClick={(e) => {
+            if (e.target === picker.current) picker.current.close();
+          }}
+        >
+          <div>
+            <div className="flex items-center justify-between pl-3">
+              <strong>Appearance</strong>
+              <button
+                aria-label="Close"
+                onClick={() => picker.current?.close()}
+              >
+                <X size={17} />
+              </button>
+            </div>
+            {choices.map(([key, name, Icon]) => (
+              <button
+                key={key}
+                aria-pressed={key === theme}
+                onClick={() => choose(key)}
+              >
+                <Icon size={18} />
+                {name}
+                {key === theme && <Check className="ml-auto" size={16} />}
+              </button>
+            ))}
+          </div>
+        </dialog>
         <dialog
           ref={dialog}
           onClick={(e) => {

@@ -10,9 +10,13 @@
       name="description"
       content="Piyush Kanojiya, full-stack developer in Nagpur, India. Explore DevCollective, Flowstate, and my work with web, mobile and compiler tools."
     />
+    <meta name="theme-color" content="#ffffff" />
     <title>Piyush Kanojiya — Full Stack Developer</title>
     <script>
-      document.documentElement.dataset.theme = localStorage.theme || "light";
+      const mode = localStorage.theme || "light";
+      document.documentElement.dataset.theme = mode;
+      document.querySelector('meta[name="theme-color"]').content =
+        mode === "amoled" ? "#000000" : mode === "dark" ? "#121116" : "#ffffff";
     </script>
   </head>
   <body>
